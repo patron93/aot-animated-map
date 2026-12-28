@@ -13,7 +13,7 @@
 <div id="app">
   <main id="view">
     <div id="labels"></div>
-    <header><h1>Карта мира «Атаки титанов»</h1><p id="clock"></p></header>
+    <header><h1>Карта мира «Атаки титанов»</h1><p id="clock"></p><p id="fan">Неофициальный фанатский проект</p></header>
     <nav id="maps" aria-label="Карта"></nav>
     <section id="caption" aria-live="polite"><p id="kind"></p><h2 id="name"></h2><p id="text"></p><div id="who"></div><p id="source"></p><button id="note-open" hidden>Комментарий</button></section>
     <button id="note" hidden title="Закрыть и продолжить"><span id="note-title">Комментарий</span><span id="note-text"></span><span id="note-foot">Нажми, чтобы продолжить</span><i id="note-left"></i></button>
@@ -31,15 +31,17 @@
       <button role="tab" id="tab-story" aria-selected="false">События</button>
       <button role="tab" id="tab-cast" aria-selected="false">Герои</button>
     </div>
+    <div id="guard-bar" hidden><span id="guard-label"></span><button id="guard-change">Изменить</button><button id="guard-all">Показать всё</button></div>
     <div id="filter" hidden><span></span><button id="clear">Показать всех</button></div>
     <ul class="list" id="arcs"></ul>
     <ol class="list" id="story" hidden></ol>
     <div class="list" id="cast" hidden><input id="find" type="search" placeholder="Найти героя" aria-label="Найти героя"><ul id="people"></ul></div>
     <div class="note">
+      <p>Неофициальный фанатский проект, не связан с правообладателями. «Атака титанов» принадлежит Хадзимэ Исаяме и издателям.</p>
       <p><i class="solid"></i>путь известен, линия проведена приблизительно</p>
       <p><i class="dots"></i>часть пути предположительная</p>
       <p>Фигурки условные: рост увеличен, титанов отличают размер, цвет и подпись. Движения в бою общие для всех битв и не повторяют сцены манги или аниме.</p>
-      <details><summary>Насколько это точно</summary><p>Известны стороны света районов и расстояния между стенами. Места со знаком ≈ поставлены приблизительно: манга не даёт их координат. На крупных картах порядок событий взят из источников, а точки внутри районов, застройка, поля и леса условные. Комментарии к событиям написаны для этой карты своими словами и не сверены с каждой главой. Безымянные противники без подписи добавлены в бой для наглядности. Очертания суши нарисованы для этой карты. Хронология сверена с фанатской вики, а не с самой мангой. Неофициальная карта; «Атака титанов» принадлежит Хадзимэ Исаяме и издателям.</p></details>
+      <details><summary>Насколько это точно</summary><p>Известны стороны света районов и расстояния между стенами. Места со знаком ≈ поставлены приблизительно: манга не даёт их координат. На крупных картах порядок событий взят из источников, а точки внутри районов, застройка, поля и леса условные. Комментарии к событиям написаны для этой карты своими словами и не сверены с каждой главой. Безымянные противники без подписи добавлены в бой для наглядности. Очертания суши нарисованы для этой карты. Хронология сверена с фанатской вики, а не с самой мангой.</p></details>
     </div>
   </aside>
   <div id="bar">
@@ -58,17 +60,31 @@
     <div id="settings" hidden>
       <label for="volume">Громкость</label>
       <input id="volume" type="range" min="0" max="1" step="0.05">
+      <label for="guard-now">Защита от спойлеров</label>
+      <select id="guard-now"></select>
       <label for="notes-mode">Комментарии при проигрывании</label>
       <select id="notes-mode"><option value="all">Ко всем событиям</option><option value="battles">Только к битвам</option><option value="off">Выключены</option></select>
       <p>Пока комментарий на экране, карта стоит на паузе. Он закрывается сам или по нажатию. В режиме «Кино» эта настройка тоже действует.</p>
     </div>
   </div>
 </div>
+<section id="ask" role="dialog" aria-modal="true" aria-labelledby="ask-title" hidden>
+  <div>
+    <h2 id="ask-title">Насколько ты знаешь историю?</h2>
+    <p>На карте вся «Атака титанов», до самого финала. Если ты ещё читаешь или смотришь, она скроет всё, что будет дальше.</p>
+    <button id="ask-all">Знаю всю, показать всё</button>
+    <label for="ask-step">Или покажи только до этой главы</label>
+    <select id="ask-step"></select>
+    <button id="ask-some">Скрыть всё, что дальше</button>
+    <p class="small">Главы манги точные, сезоны аниме указаны приблизительно. Выбор можно поменять в настройках.</p>
+    <p class="small">Это неофициальный фанатский проект. Он не связан с правообладателями «Атаки титанов».</p>
+  </div>
+</section>
 <script src="story.js"></script>
 <script src="cast.js"></script>
 <script src="notes.js"></script>
 <script src="maps.js"></script>
 <script src="districts.js"></script>
-<script type="module" src="app.js"></script>
+<script type="module" src="guard.js"></script>
 </body>
 </html>

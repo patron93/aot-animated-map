@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { squad, standing, walk } from './figures.js';
+import { squad, standing, walk, wearMasks } from './figures.js';
 import { scenery, groundMaterial, lights, daylight, moodOf } from './scenery.js';
-import { FIGHT_BEAT, isFight, arenaOf, joinsFight, fightCast, stageFight, playFight, effects } from './fight.js';
+import { FIGHT_BEAT, isFight, maskFoes, arenaOf, joinsFight, fightCast, stageFight, playFight, effects } from './fight.js';
 import { closeInfo, closeNote, infoOpen, noteOpen, notesMode, openInfo, openNote, setupCards, tickNote } from './cards.js';
 import { createCinema } from './cinema.js';
 import { cue, forgetCues, hearPlace, setMuted, setVolume, setupSound, soundState, titleSound } from './sound.js';
@@ -12,8 +12,9 @@ const $ = id => document.getElementById(id);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const ease = k => k * k * (3 - 2 * k);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-const { MAPS, CAST, SIDES } = window;
-const IDS = Object.keys(MAPS), CLOSE = IDS.filter(id => MAPS[id].parent);   // CLOSE: крупные карты отдельных мест
+const { MAPS, CAST, SIDES, GUARD } = window;                  // GUARD: защита от спойлеров, см. guard.js
+let IDS = Object.keys(MAPS), CLOSE = IDS.filter(id => MAPS[id].parent);     // CLOSE: крупные карты отдельных мест
+wearMasks(GUARD.masks); maskFoes(GUARD.masks);
 const BEAT = 5.5;                                             // секунд на один шаг при скорости 1×
 const CITY_ARCS = ['fall', 'return', 'basement', 'shig2'];    // здесь «Шиганшина» без уточнений показывается крупно
 const WAY = { foot: 'пешком', horse: 'верхом', cart: 'в повозке', ship: 'на корабле', boat: 'на лодке', rail: 'на поезде', airship: 'на дирижабле', 'flying-boat': 'на летающей лодке', odm: 'на УПМ', titan: 'в облике титана', projectile: 'бросок', thrown: 'отброшен', unknown: '' };
@@ -57,7 +58,11 @@ function layout() {
     if (i.to > i.from) beats.forEach((b, k) => { if (b.arc === i.arc && b.n <= i.to) i.t1 = Math.max(i.t1, arrive(k)); });
   }
 }
-parse(); layout();
+parse();
+/** Часть истории скрыта: карты и места, до которых зритель не дошёл, не показываем и не называем. */
+const open = GUARD.guarded ? new Set(items.flatMap(i => [i.map, ...i.places.map(p => i.map + '/' + p)])) : null;
+if (open) { IDS = IDS.filter(id => open.has(id)); CLOSE = CLOSE.filter(id => open.has(id)); }
+layout();
 const END = beats.length;
 
 /* ---------- Сцены трёх карт ---------- */
@@ -109,6 +114,7 @@ function buildMap(id) {
   const M = { ...C, id, scene, light, places: {}, routes: new Map(), labels: [] };
   const size = C.parent ? 1 : 1.15;
   for (const [key, [x, z, name, o = {}]] of Object.entries(C.places)) {
+    if (open && !open.has(id + '/' + key)) continue;
     const y = Math.max(C.ground(x, z), 0) + (o.h || 0), pin = new THREE.Mesh(pinShape, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .25, flatShading: true, transparent: true, opacity: .7, depthWrite: false }));
     pin.position.set(x, y, z); pin.scale.setScalar(size); scene.add(pin);
     const label = el('button', 'lb place' + (o.big ? ' big' : ''), (o.exact ? '' : '≈ ') + name);
@@ -237,7 +243,7 @@ function setupPointer() {
 
 /* ---------- Кино и звук ---------- */
 const cinema = createCinema({
-  camera, controls, arcs, now: () => ({ arc: beats[current].arc, map: shown.id }), isPlaying: () => playing, play: on => setPlaying(on), cardSound: titleSound,
+  guarded: GUARD.guarded, camera, controls, arcs, now: () => ({ arc: beats[current].arc, map: shown.id }), isPlaying: () => playing, play: on => setPlaying(on), cardSound: titleSound,
   begin() { closeInfo(); closeNote(); setAuto(true); }, end() { closeNote(); setAuto(true); },
 });
 /** Сколько секунд до смены карты или арки; если её впереди нет, бесконечность. */
@@ -356,13 +362,14 @@ function buildPanels() {
   const close = el('select'), first = el('option', '', 'Крупно…'); close.id = 'close'; close.setAttribute('aria-label', 'Крупная карта места'); first.value = ''; first.disabled = true;
   close.append(first, ...CLOSE.map(id => { const o = el('option', '', MAPS[id].title); o.value = id; return o; })); close.onchange = () => openMap(close.value); $('maps').append(close);
   for (const a of arcs) {
-    const li = el('li'), b = el('button'); b.append(el('span', '', a.title), el('small', '', a.year), el('small', '', 'Главы ' + a.chapters.replace(/,/g, ', ')));
+    const li = el('li'), b = el('button'); b.append(el('span', '', a.title), el('small', '', a.year), el('small', '', (/[-,]/.test(a.chapters) ? 'Главы ' : 'Глава ') + a.chapters.replace(/,/g, ', ')));
     b.onclick = () => { if (filter) setFilter(null); go(a.start); openTab('story'); history.replaceState(null, '', '#' + a.id); };
     li.append(b); $('arcs').append(li); a.row = b;
     a.tick = el('i'); a.tick.title = a.title; a.tick.style.left = a.start / END * 100 + '%'; $('ticks').append(a.tick);
   }
   const count = w => items.filter(i => i.who.includes(w)).length;
   for (const [side, [title, color]] of Object.entries(SIDES)) {
+    if (!Object.keys(CAST).some(id => CAST[id].side === side && count(id))) continue;
     const h = el('h3'), d = el('i', 'dot'), li = el('li'); d.style.background = color; h.append(d, title); li.append(h); $('people').append(li);
     for (const [id, p] of Object.entries(CAST).filter(([, p]) => p.side === side)) {
       const n = count(id); if (!n) continue;

@@ -21,7 +21,7 @@ E|3|scouts-return-845|Разведкорпус возвращается с по�
 M|3|scouts-return-845-m|Возвращение разведки|shadis,survey-corps|maria-south>shiganshina|horse|1|assumed|c|
 M|4|grisha-to-chapel|Гриша едет к Рейссам|grisha|shiganshina>reiss-chapel|unknown|1,63,121|assumed|c|
 E|5|outer-gate-breach|Колосс пробивает внешние ворота|Титаны входят в Шиганшину.|outer-gate|bertolt|1,2|845, день|c||fall-of-maria
-E|6|carla-death|Гибель Карлы|Ханнес уносит детей. Карлу съедает титан Дины.|yeager-house|carla,eren,mikasa,hannes,dina|2|845, день|c||fall-of-maria
+E|6|carla-death|Гибель Карлы|Ханнес уносит детей. Карлу съедает улыбающийся титан.|yeager-house|carla,eren,mikasa,hannes,dina|2|845, день|c||fall-of-maria
 E|7|inner-gate-breach|Бронированный пробивает внутренние ворота|Стена Мария потеряна.|inner-gate|reiner|2,96|845, день|c||fall-of-maria
 M|7-8|evacuation-845|Эвакуация в Стену Роза|refugees,eren,mikasa,armin|shiganshina>trost|boat|2|assumed|c|Лодка подтверждена, прибытие в Трост - предположение
 E|8|chapel-massacre|Гриша отнимает Прародителя|Гриша съедает Фриду и убивает семью. Род спасается.|c-altar|grisha,frieda,rod|63,121|845, вечер|c|Время суток - предположение
@@ -51,7 +51,7 @@ M|4|squad34-forward|34-й отряд выдвигается вперёд|eren,ar
 E|4|eren-eaten|Гибель 34-го отряда|Эрен спасает Армина и сам попадает в пасть титана.|t-roofs34|eren,armin,squad-34,pure-titans|4|850|c||battle-trost
 E|5|north-gate-jam|Затор у северных ворот|Микаса убивает титана и заставляет Димо Ривза освободить проход.|t-north-in|mikasa,dimo,townsfolk|5,6|850|c||battle-trost
 M|6|mikasa-search|Микаса ищет Эрена|mikasa|t-north-in>t-fall|odm|6,7|approx|c|По дороге она узнаёт о его гибели, и у неё кончается газ
-E|6|unknown-titan|Титан против титанов|Неизвестный титан спасает Микасу и бьёт других титанов. Позже окажется, что это Эрен.|t-fall|mikasa,eren|6,7|850|c||battle-trost
+E|6|unknown-titan|Титан против титанов|Неизвестный титан спасает Микасу и бьёт других титанов.|t-fall|mikasa,armin,connie,eren|6,7|850|c||battle-trost
 M|7|jean-to-depot|Жан ведёт кадетов к складу|jean,sasha,trainees-104|t-middle>t-depot|odm|7|approx|c|
 M|7|trio-to-depot|Микаса, Армин и Конни идут к складу|mikasa,armin,connie|t-fall>t-depot|odm|7,8|approx|c|
 M|7|titan-eren-depot|Титан Эрена пробивается к складу|eren|t-fall>t-depot|titan|7,8|approx|c|
@@ -79,15 +79,16 @@ S|trial|Суд над Эреном и новый отряд|18-21|850|trost,exp5
 M|1|eren-to-court|Эрена держат под зданием суда|eren|trost>mitras|unknown|18,19|assumed|c|Источники помещают подземелье в столицу
 E|2|trial-eren|Суд над Эреном|Эрена передают Разведкорпусу под надзор Леви.|mitras|eren,levi,erwin,zackly|19|850|c|Через несколько дней после Троста
 M|3|eren-to-castle|Эрен едет в старый замок|eren,levi,squad-levi-old|mitras>sc-castle|horse|19,20|assumed|c|
-E|4|sonny-bean|Убийство Сонни и Бина|Энни убивает двух пойманных титанов.|trost|annie,hange|20|850|p|Где держали титанов, в источнике не названо
+E|4|sonny-bean|Убийство Сонни и Бина|Энни убивает двух пойманных титанов.|trost|annie,hange|20|850|p|Одни источники называют только Энни, другой пишет, что с ней был Райнер. Где держали титанов, не названо
 E|5|recruits-join|104-й вступает в Разведкорпус|21 кадет, включая Райнера и Бертольда.|trost|jean,connie,sasha,reiner,bertolt,armin,mikasa,historia,ymir|21|850|c|
 M|6|castle-to-karanes|Сбор к вылазке|levi,eren,squad-levi-old|sc-castle>karanes|horse|21,22|assumed|i|
 S|exp57|57-я вылазка|22-30|850|exp57
-M|1|exp57-out|Выход из Каранеса|survey-corps,erwin,levi,eren,armin,jean,reiner|karanes>right-flank|horse|22|approx|c|Раннее утро
+M|1|exp57-out|Выход из Каранеса|survey-corps,erwin,levi,eren,mikasa,armin,jean,reiner|karanes>right-flank|horse|22|approx|c|Раннее утро
 M|1|annie-approach|Женская особь ведёт титанов на правый фланг|annie,pure-titans|maria-land>right-flank|titan|22,23|assumed|c|Откуда она пришла, не показано
 M|2|annie-strikes|Женская особь идёт к Армину|annie|e-right>e-armin|titan|22|approx|c|
 E|2|right-flank-destroyed|Разгром правого фланга|Женская особь ищет Эрена и щадит Армина. Райнер вырывается из её руки.|e-armin|annie,armin,reiner,jean|22,23|850|c||exp57-battle
-M|3|exp57-turn|Поворот к лесу|survey-corps,erwin,levi,eren,squad-levi-old|right-flank>forest-57|horse|24|approx|c|Примерно через час после выхода
+E|2.5|horses-57|Помощь на правом фланге|После встречи с Женской особью лошадей не хватает. Хистория, тогда ещё Криста, приводит их Армину, Жану и Райнеру.|e-armin|historia,armin,jean,reiner|23,24|850|p|Источники называют главу 23 или 24
+M|3|exp57-turn|Поворот к лесу|survey-corps,erwin,levi,eren,mikasa,squad-levi-old|right-flank>forest-57|horse|24|approx|c|Примерно через час после выхода
 M|3|annie-to-forest|Погоня за Эреном|annie|right-flank>forest-57|titan|24,25|approx|c|
 M|3.3|column-to-forest|Центр колонны входит в лес|erwin,levi,eren,squad-levi-old,hange|e-center>e-edge>e-path|horse|24|approx|c|
 M|3.3|annie-follows|Женская особь догоняет отряд Леви|annie|e-armin>e-edge>e-path|titan|24,25|approx|c|
@@ -172,7 +173,7 @@ M|7.5|armored-to-plain|Бронированный прорывается дал�
 M|7.5|erwin-lures|Эрвин ведёт титанов навстречу|erwin,pure-titans|k-west>k-run>k-plain|horse|48,49|assumed|c|
 E|8|charge-49|Атака Эрвина|Эрвин теряет руку, но освобождает Эрена.|k-plain|erwin,eren,mikasa,armin,bertolt,reiner,pure-titans|49|850|c||battle-plain
 M|9|eren-mikasa-fall|Эрен и Микаса падают с лошади|eren,mikasa|k-plain>k-dina|horse|49|approx|c|
-E|9|hannes-death|Гибель Ханнеса и крик Эрена|Титан Дины съедает Ханнеса. Эрен впервые подчиняет титанов.|k-dina|hannes,eren,mikasa,dina|50|850|c||battle-plain
+E|9|hannes-death|Гибель Ханнеса и крик Эрена|Улыбающийся титан съедает Ханнеса. Эрен впервые подчиняет титанов.|k-dina|hannes,eren,mikasa,dina|50|850|c||battle-plain
 M|9.5|titans-turn|Титаны бросаются на Бронированного|pure-titans|k-dina>k-plain|titan|50|approx|c|Имир остаётся помочь Райнеру и Бертольду
 M|10|scouts-retreat-50|Возвращение за Стену Роза|erwin,eren,mikasa,armin,jean,connie,historia|plain-clash>trost|horse|50,51|assumed|c|
 M|10|warriors-to-shig-850|Воины уходят в Шиганшину|reiner,bertolt,ymir|plain-clash>shiganshina|titan|50|approx|c|
@@ -184,26 +185,26 @@ M|3|squad-to-trost|Отряд едет в Трост|squad-levi,levi,eren,histor
 E|4|decoy-kidnap|Похищение двойников|Вместо Эрена и Хистории увозят Жана и Армина.|trost|jean,armin,dimo,levi|53,54|850|c|
 E|5|reeves-deal|Сделка с Ривзом и захват Саннеса|Саннес выдаёт тайну: настоящая королевская семья - Рейссы.|trost|levi,hange,dimo,sannes|54,55|850|c|Место допроса не уточнено
 M|6|hostages-to-stohess|Эрена и Хисторию увозят|eren,historia,kenny,rod|trost>stohess|cart|56,57,58|assumed|p|Их везли в гробах; точный маршрут не показан
-E|6|dimo-death|Убийство Димо Ривза|Кенни убивает его. Разведкорпус обвиняют в убийстве.|trost|dimo,kenny|56,57|850|c|
+E|6|dimo-death|Убийство Димо Ривза|Кенни убивает его. Разведкорпус обвиняют в убийстве.|trost|dimo,kenny|56|850|c|Убит в лесу, куда его отвёл Кенни. Точное место не названо
 M|6|erwin-arrested|Эрвина везут в столицу|erwin|trost>mitras|unknown|57,60|assumed|p|Откуда именно его забрали, не проверено
 M|7|squad-to-stohess|Отряд Леви следует в Стохес|levi,squad-levi|trost>stohess|unknown|57|assumed|c|
-E|8|levi-vs-kenny|Леви против Кенни|Засада и бой на улицах Стохеса.|stohess|levi,kenny,kenny-squad|57,58|850|c||battle-stohess-coup
-M|9|squad-to-compound|Отряд ищет базу полиции|levi,squad-levi,hitch,marlowe|stohess>mp-compound|foot|59|assumed|c|Хитч и Марло присоединяются по дороге
-E|9|compound-raid|Штурм базы Внутренней полиции|Эрена и Хистории там уже нет.|mp-compound|levi,squad-levi|59,60|850|p||
+E|8|levi-vs-kenny|Леви против Кенни|Засада и бой на улицах Стохеса.|stohess|levi,kenny,kenny-squad|57,58|850|c|Глава 57 прямо называет Стохес, в пересказах аниме бой идёт в Тросте|battle-stohess-coup
+M|9|squad-to-compound|Отряд ищет базу полиции|levi,squad-levi,hitch,marlowe|stohess>mp-compound|foot|59|assumed|c|Хитч и Марло попались в лесу у реки. Какой это район, источники пишут по-разному
+E|9|compound-raid|Штурм базы Внутренней полиции|Эрена и Хистории там уже нет.|mp-compound|levi,squad-levi|59,60|850|p|По дороге отряду помогают Хитч и Марло|
 M|9|hostages-to-chapel|Эрена и Хисторию везут в часовню|eren,historia,rod,kenny|stohess>reiss-chapel|cart|58,62|assumed|c|
 E|10|coup-throne|Переворот в тронном зале|Ложная тревога о Стене Роза разоблачает дворян. Закклай арестовывает их.|mitras|erwin,pixis,zackly,nile|60,61|850|c|
 S|reiss|Часовня Рейссов и Орвуд|62-70|850|royal,reiss,orvud
 M|1|hange-to-chapel|Ханджи и отряд Леви едут к часовне|hange,levi,squad-levi|mp-compound>reiss-chapel|cart|62,63|assumed|p|Где именно встретились отряды, не проверено
-E|1.5|rod-persuades|Род уговаривает Хисторию|Он предлагает ей съесть Эрена и вернуть семье силу Прародителя.|c-altar|rod,historia,eren,kenny|63,64|850|c|
+E|1.5|rod-persuades|Род уговаривает Хисторию|Он предлагает ей съесть Эрена и вернуть семье силу Прародителя.|c-altar|rod,historia,eren,kenny|63,64,65|850|c|
 M|2|scouts-into-cave|Разведка спускается под часовню|hange,levi,squad-levi|c-chapel>c-stairs>c-entry|foot|63,64|approx|c|
 M|2|kenny-squad-meets|Отряд Кенни выходит навстречу|kenny-squad|c-kenny>c-fight|odm|64|approx|c|
 E|2|chapel-battle|Бой в пещере|Разведчики пускают дым и прорываются через людей Кенни.|c-fight|levi,squad-levi,kenny-squad|64|850|c||battle-chapel
 M|2.5|hange-advances|Ханджи ведёт бой на фланге|hange|c-entry>c-hange|odm|64|approx|c|
 E|2.5|hange-wounded|Ранение Ханджи|Крюк попадает в плечо. Леви поручает Ханджи Армину.|c-hange|hange,armin,kenny-squad|64|850|c||battle-chapel
-M|3|rod-crawls|Род тянется к разлитой сыворотке|rod|c-altar>c-rod|foot|65|assumed|c|Расстояние показано условно
-E|3|historia-refuses|Хистория отказывается от силы|Она разбивает шприц и освобождает Эрена. Род превращается сам, пещера рушится.|c-rod|historia,rod|65|850|c||battle-chapel
-M|3.5|levi-to-eren|Отряд Леви пробивается к Эрену|levi,squad-levi|c-fight>c-altar|odm|65|approx|c|
-E|3.5|eren-hardens|Эрен удерживает своды|Он принимает сыворотку «Броня», и твёрдые столбы останавливают обвал.|c-altar|eren,historia,levi,squad-levi|65,66|850|c||battle-chapel
+M|3|rod-crawls|Род тянется к разлитой сыворотке|rod|c-altar>c-rod|foot|66|assumed|c|Расстояние показано условно
+E|3|historia-refuses|Хистория отказывается от силы|Она разбивает шприц и освобождает Эрена. Род превращается сам, пещера рушится.|c-rod|historia,rod|66|850|c||battle-chapel
+M|3.5|levi-to-eren|Отряд Леви пробивается к Эрену|levi,squad-levi|c-fight>c-altar|odm|66|approx|c|
+E|3.5|eren-hardens|Эрен удерживает своды|Он принимает сыворотку «Броня», и твёрдые столбы останавливают обвал.|c-altar|eren,historia,levi,squad-levi|66|850|c||battle-chapel
 M|3.8|rod-out|Титан Рода выбирается наружу|rod|c-rod>c-exit|titan|66,67|approx|c|
 M|4|rod-to-orvud|Титан Рода ползёт к Орвуду|rod|reiss-chapel>orvud|titan|67|approx|c|
 M|4|squad-to-orvud|Отряд обгоняет титана|levi,squad-levi,eren,historia,hange|reiss-chapel>orvud|cart|67|approx|c|
@@ -215,7 +216,7 @@ M|5.3|eren-powder|Эрен бежит к Роду с порохом|eren|o-eren>
 E|5.3|orvud-battle|Бой за Орвуд|На рассвете Эрен взрывает голову титана порохом. Хистория добивает отца.|o-outer|rod,historia,eren,levi,erwin,hange|68|850, рассвет|c||battle-orvud
 M|5.6|historia-lands|Хистория падает к горожанам|historia|o-wall>o-street|thrown|68|approx|c|
 E|5.6|historia-queen|Хистория называет себя королевой|Горожане видят, кто нанёс последний удар.|o-street|historia,townsfolk|68|850, рассвет|c|
-E|6|kenny-death|Смерть Кенни|Кенни отдаёт Леви сыворотку.|reiss-chapel|kenny,levi|69|850|p|Что это рядом с часовней, предположение
+E|6|kenny-death|Смерть Кенни|Кенни отдаёт Леви сыворотку.|reiss-chapel|kenny,levi|69|850|c|Под деревом недалеко от часовни
 E|7|coronation|Коронация Хистории||mitras|historia|69|850|c|
 M|7|to-coronation|Возвращение в столицу|historia,eren,levi,erwin|orvud>mitras|unknown|68,69|assumed|i|
 E|8|two-months|Два месяца подготовки|Эрен закрывает пролом Троста, у стены строят «Палача из ада», готовят громовые копья.|trost|eren,hange,levi|70|850|c|
@@ -235,7 +236,7 @@ E|7|outer-sealed|Внешние ворота запечатаны|Эрен пр�
 E|7|camp-found|Армин находит стоянку|Три кружки и холодный котелок: врагов минимум трое и они предупреждены.|wall-camp|armin,erwin|74|850, раннее утро|c||battle-return
 M|8|eren-to-inner|Группа возвращается к внутренним воротам|eren,mikasa,levi,hange|outer-gate>wall-top-n|odm|74|approx|c|
 E|9|reiner-found|Райнер найден в стене|Армин велит простукивать стену. Леви пронзает Райнера, но тот выживает и превращается.|wall-hide|armin,reiner,levi|74|850, утро|c||battle-return
-M|9|reiner-falls|Райнер падает и превращается|reiner|wall-hide>north-yard|titan|74|assumed|i|Что он упал наружу, к северу, следует из дальнейших сцен
+M|9|reiner-falls|Райнер падает и превращается|reiner|wall-hide>north-yard|titan|74|assumed|p|Что он оказался снаружи, видно из следующих сцен
 E|10|beast-appears|Звероподобный замыкает кольцо|С севера появляются десятки титанов. Камень заваливает внутренние ворота, лошадей не вывести.|beast-line|zeke,pieck,beast-army|74|850, утро|c||battle-return
 M|10|boulder-gate|Камень летит в ворота|zeke|beast-line>inner-gate|projectile|74|approx|c|
 E|11|two-fronts|Бой на два фронта|Эрвин ставит отряды Дирка, Марлен и Клауса к лошадям, отряды Леви и Ханджи - против Бронированного.|wall-top-n|erwin,squads-dmk,squad-levi,squad-hange|75|850, утро|c||battle-return
@@ -253,7 +254,7 @@ M|15|barrel-throw|Бочка летит через стену|bertolt|beast-line
 E|16|bertolt-armin-talk|Разговор Армина и Бертольда|Бертольд не поддаётся на уловки. Микаса ранит его, и он уходит.|reiner-down|bertolt,armin,mikasa|78|850, утро|c||battle-return
 M|16|bertolt-up|Бертольд взмывает над городом|bertolt|reiner-down>colossus-start|odm|78|approx|c|
 E|17|colossus-blast|Взрыв Колосса|Отряд Ханджи уничтожен, Моблит погибает. Ханджи спасает колодец.|colossus-start|bertolt,hange,squad-hange,moblit|78,84|850, утро|c||battle-return
-M|17|moblit-saves-hange|Моблит сбрасывает Ханджи в колодец|hange|reiner-down>well|thrown|84|assumed|p|Колодец подтверждён; роль Моблита записана по памяти
+M|17|moblit-saves-hange|Моблит сбрасывает Ханджи в колодец|hange|reiner-down>well|thrown|78,84|assumed|c|Путь показан условно
 E|18|beast-bombard|Каменный обстрел|Зик уничтожает отряды Дирка, Марлен и Клауса. У лошадей остаются новобранцы.|north-yard|zeke,squads-dmk,recruits,levi|79|850, утро|c||battle-return
 M|18|erwin-to-yard|Эрвин спускается к новобранцам|erwin|wall-top-n>north-yard|odm|79|approx|c|
 M|18-22|colossus-walk|Колосс идёт к стене|bertolt|colossus-start>colossus-end|titan|79,80|approx|c|По пути поджигает дома
@@ -273,10 +274,10 @@ M|24|armin-to-colossus|Армин цепляется за Колосса|armin|w
 E|24|colossus-falls|Колосс повержен|Армин держится в паре и сгорает. Эрен оставляет пустую оболочку и вырезает Бертольда.|colossus-end|armin,eren,bertolt|82|850|c||battle-return
 M|24|eren-shell|Эрен атакует с УПМ|eren|wall-top-eren>colossus-end|odm|82|approx|c|
 M|25|eren-to-roof|Эрен опускается на крышу|eren,bertolt|colossus-end>rooftop|odm|82,83|approx|c|
-E|26|zeke-meets-eren|Зик встречает Эрена|Зик обещает вернуться за братом и уходит, увидев Леви.|rooftop|zeke,pieck,eren,levi|83|850|c||battle-return
+E|26|zeke-meets-eren|Зик встречает Эрена|Зик обещает вернуться за Эреном и уходит, увидев Леви.|rooftop|zeke,pieck,eren,levi|83|850|c||battle-return
 M|26|pieck-over-wall|Пик перелезает через стену|pieck,zeke|wall-top-n>rooftop|titan|83|approx|c|
 M|26|levi-to-roof|Леви прибывает на крышу|levi|wall-top-n>rooftop|odm|83|approx|c|
-M|27|floch-erwin|Флок несёт Эрвина|floch,erwin|beast-line>north-yard>rooftop|foot|83|approx|c|Как он перебрался через стену, не проверено
+M|27|floch-erwin|Флок несёт Эрвина|floch,erwin|beast-line>north-yard>rooftop|foot|83|approx|c|Как он перебрался через стену, источники не объясняют
 E|27|reiner-rescued|Пик вырывает Райнера|Ханджи едва не гибнет.|reiner-down|pieck,zeke,reiner,hange,jean|83|850|c||battle-return
 M|27|pieck-grabs-reiner|Воины забирают Райнера|pieck,zeke|rooftop>reiner-down|titan|83|approx|c|
 M|28|warriors-withdraw|Воины отступают|pieck,zeke,reiner|reiner-down>wall-top-n|titan|83|approx|c|Последний раз показаны на стене
@@ -288,9 +289,10 @@ M|2|to-basement|Путь к дому Йегеров|eren,mikasa,levi,hange|wall-
 E|3|basement-found|Три книги Гриши|Фотография доказывает, что за стенами живут люди.|yeager-house|eren,mikasa,levi,hange|85|850|c|
 M|5|to-council|Поездка на военный совет|hange,levi,eren,mikasa,armin|trost>mitras|unknown|89,90|assumed|p|Совет прошёл в столице, сама дорога не показана
 M|4|return-to-trost|Девять выживших возвращаются|levi,hange,eren,mikasa,armin,jean,connie,sasha,floch|shiganshina>trost|horse|85|assumed|c|Имена выживших сведены из разных глав
+E|4.5|roof-arrest|Эрен и Микаса под арестом|Они сидят в камере за неподчинение на крыше.|trost|eren,mikasa|89|850|p|Глава указана приблизительно
 M|4|warriors-to-marley|Воины уходят в Марлию|zeke,pieck,reiner|shiganshina>borderline|titan|91,93|assumed|i|Путь домой не показан
 E|5|truth-published|Правду публикуют|Хистория решает открыть народу содержание книг.|mitras|historia,hange,levi,pixis,zackly|89,90|850|c|
-E|6|medal-ceremony|Эрен касается руки Хистории|Эрен видит воспоминания отца и будущее.|mitras|eren,historia|90,121|850|c|Место в источниках расходится
+E|6|medal-ceremony|Эрен касается руки Хистории|Эрен целует руку Хистории и видит воспоминания отца.|mitras|eren,historia|90,121|850|c|Место в источниках расходится
 E|7|maria-cleared|Стена Мария очищена|Зимой титанов добивают, весной люди возвращаются в Шиганшину.|shiganshina|survey-corps|90|851|c|
 M|8|to-the-sea|Разведкорпус идёт к морю|levi,hange,eren,mikasa,armin,jean,connie,sasha,floch|shiganshina>maria-south>borderline|horse|90|approx|c|
 E|9|the-sea|Море|Эрен спрашивает, станут ли они свободны, убив всех врагов за морем.|borderline|eren,mikasa,armin,levi,hange|90|851|c|
@@ -299,7 +301,7 @@ E|1|volunteers-arrive|Елена и Оньянкопон переходят на
 M|1|marley-ship|Корабль Марлии идёт к Парадизу|yelena,onyankopon,niccolo|marley-coast>world-paradis|ship|106|assumed|c|Порт отправления не назван; корабль Николо мог быть другим
 E|2|kiyomi-visit|Визит Киёми|Хидзуру предлагает союз ради ресурсов и Микасы.|paradis-port|kiyomi,mikasa|107|852|c|Где прошла встреча, не проверено
 M|2|kiyomi-travel|Киёми плывёт на Парадиз|kiyomi|marley-coast>world-paradis|ship|107|assumed|i|Откуда она плыла, не проверено
-E|3|railway|Железная дорога на Парадизе|Друзья говорят о том, кто унаследует силу Эрена.|trost|eren,mikasa,armin,jean,connie,sasha|108|853|c|
+E|3|railway|Железная дорога на Парадизе|Друзья говорят о том, кто унаследует силу Эрена.|trost|eren,mikasa,armin,jean,connie,sasha|108|853|c|Глава показывает стройку путей и разговор на паровозе. Место на острове не названо
 M|4|scouts-to-marley|Разведка едет в Марлию|eren,mikasa,armin,jean,connie,sasha,hange,levi,onyankopon|world-paradis>liberio|ship|123|assumed|c|Город высадки в прочитанных источниках не назван
 E|5|eren-leaves|Эрен уходит один|После встреч в Марлии Эрен исчезает.|liberio|eren,mikasa|123,130|853|p|В каком городе, не проверено
 S|slava|Форт Слава|91-92|854|marley-arc,marley-war
@@ -307,16 +309,16 @@ E|1|trenches|Окопы у форта|800 элдийцев готовятся н
 M|2|gabi-run|Габи одна идёт к рельсам|gabi|f-trench>f-rail|foot|91|approx|c|
 E|2|train-derailed|Габи подрывает бронепоезд|Порко прикрывает её Челюстями.|f-rail|gabi,porco,falco|91|854|c||battle-slava
 M|3|jaw-forward|Челюсти прорывают оборону|porco|f-rail>f-outpost|titan|91|approx|c|
-M|3|cart-forward|Грузовой титан везёт пулемётчиков|pieck|f-trench>f-outpost|titan|91|approx|c|
-E|3|slava-line|Передовая разбита|Челюсти и Грузовой титан расчищают путь к форту.|f-outpost|porco,pieck,mid-east|91|854|c||battle-slava
-M|4|airship-slava|Дирижабль подходит к форту|zeke,reiner,marley-army|f-air-in>f-drop|airship|91|approx|c|С какой стороны он подошёл, не описано
-E|4|titan-drop|Десант титанов|С дирижабля сбрасывают элдийцев, Зик превращает их криком.|f-fort|pure-titans,mid-east|91|854|c||battle-slava
-M|5|reiner-drop|Райнер прыгает к стене форта|reiner|f-drop>f-wall|thrown|91|approx|c|
-E|5|second-train|Райнер против артиллерии|Снаряды пробивают его броню, второй бронепоезд отрывает руку. Порко отвлекает огонь.|f-wall|reiner,porco,mid-east|91|854|c||battle-slava
-M|6|zeke-lands|Зик выходит к гавани|zeke|f-drop>f-hill|unknown|91|approx|c|
-E|6|fleet-fires|Флот открывает огонь|Корабли отвечают залпом. Райнер закрывает Зика собой.|f-hill|zeke,reiner|91|854|c||battle-slava
-M|7|zeke-throws|Зик бросает снаряды в корабли|zeke|f-hill>f-bay|projectile|91|approx|c|
-E|7|fleet-sunk|Уничтожение флота|Зик расстреливает корабли. Райнер тяжело ранен.|f-bay|mid-east|91,92|854|c||battle-slava
+M|3|cart-forward|Грузовой титан везёт пулемётчиков|pieck|f-trench>f-outpost|titan|92|approx|c|
+E|3|slava-line|Передовая разбита|Челюсти и Грузовой титан расчищают путь к форту.|f-outpost|porco,pieck,mid-east|91,92|854|c||battle-slava
+M|4|airship-slava|Дирижабль подходит к форту|zeke,reiner,marley-army|f-air-in>f-drop|airship|92|approx|c|С какой стороны он подошёл, не описано
+E|4|titan-drop|Десант титанов|С дирижабля сбрасывают элдийцев, Зик превращает их криком.|f-fort|pure-titans,mid-east|92|854|c||battle-slava
+M|5|reiner-drop|Райнер прыгает к стене форта|reiner|f-drop>f-wall|thrown|92|approx|c|
+E|5|second-train|Райнер против артиллерии|Снаряды пробивают его броню и отрывают руку. Порко отвлекает огонь.|f-wall|reiner,porco,mid-east|92|854|p|Скорее всего, стрелял второй бронепоезд, но возможно, что это починенный первый|battle-slava
+M|6|zeke-lands|Зик выходит к гавани|zeke|f-drop>f-hill|unknown|92|approx|c|
+E|6|fleet-fires|Флот открывает огонь|Корабли отвечают залпом. Райнер закрывает Зика собой.|f-hill|zeke,reiner|92|854|c||battle-slava
+M|7|zeke-throws|Зик бросает снаряды в корабли|zeke|f-hill>f-bay|projectile|92|approx|c|
+E|7|fleet-sunk|Уничтожение флота|Зик расстреливает корабли. Райнер тяжело ранен.|f-bay|mid-east|92|854|c||battle-slava
 M|8|magath-home|Магат едет в Либерио|magath|fort-slava>liberio|unknown|93,97|assumed|i|
 M|8|warriors-home|Воины возвращаются домой|zeke,reiner,pieck,porco,gabi,falco,colt|fort-slava>liberio|rail|93,94|assumed|p|Поезд указан по названию главы 93
 S|liberio|Рейд на Либерио|93-105|854|marley-arc,liberio-raid
@@ -329,17 +331,17 @@ E|4|declaration|Эрен нападает|Вилли объявляет войн
 M|5|scouts-into-liberio|Разведка выходит в город|mikasa,levi,jean,connie,sasha,floch|l-roofs>l-plaza|odm|101,102|assumed|i|Откуда они вышли, не показано
 E|5|war-hammer|Бой с Молотоборцем|Лара Тайбер превращается среди обломков. Микаса и разведчики помогают Эрену.|l-plaza|eren,lara,mikasa,levi,survey-corps|101,102|854, ночь|c||battle-liberio
 M|6|magath-hideout|Магат собирает солдат|magath,marley-army|l-stage>l-hideout|foot|101,102|approx|c|
-E|6|hideout-attack|Удар по укрытию Магата|Разведчики снимают стрелков с крыш и взрывают здание. Флок поджигает дома.|l-hideout|magath,marley-army,floch,sasha,connie|102|854, ночь|c||battle-liberio
+E|6|hideout-attack|Удар по укрытию Магата|Разведчики снимают охрану и взрывают здание, а марлийцы отвечают огнём с крыш. Флок поджигает дома.|l-hideout|magath,marley-army,floch,sasha,connie|102|854, ночь|c||battle-liberio
 M|7|jaw-to-plaza|Челюсти выходят на площадь|porco|l-pit>l-plaza|titan|102|approx|c|Пик и Порко вытаскивает Танковый отряд
 M|7|cart-to-plaza|Грузовой титан выходит на площадь|pieck|l-pit>l-cart|titan|102|approx|c|
 M|7|beast-to-plaza|Звероподобный выходит на площадь|zeke|l-gate>l-beast|titan|102|assumed|c|Откуда он пришёл, в источнике не описано
 E|7|warriors-join|Воины вступают в бой|Против разведки теперь Челюсти, Грузовой и Звероподобный. Молотоборец управляет титаном из кристалла под землёй.|l-plaza|eren,porco,lara,mikasa,levi|102,103|854, ночь|c||battle-liberio
-E|8|harbor-destroyed|Армин уничтожает порт|Превращение Колосса топит флот.|l-harbor|armin|103,104|854, ночь|c||battle-liberio
+E|8|harbor-destroyed|Армин уничтожает порт|Превращение Колосса топит флот.|l-harbor|armin|103|854, ночь|c||battle-liberio
 E|9|beast-staged|Леви «убивает» Зика|Нападение подстроено: Зик в сговоре с Эреном.|l-beast|levi,zeke|102,103,105|854, ночь|c||battle-liberio
-E|10|cart-down|Отряд Жана останавливает Грузового титана|Танковый отряд гибнет. Фалько и Габи помогают вынести Пик.|l-cart|jean,sasha,connie,pieck,falco,gabi|104|854, ночь|c||battle-liberio
+E|10|cart-down|Отряд Жана останавливает Грузового титана|Танковый отряд гибнет. Фалько и Габи помогают вынести Пик.|l-cart|jean,sasha,connie,pieck,falco,gabi|103,104|854, ночь|c||battle-liberio
 M|11|reiner-wakes|Райнер выбирается из подвала|reiner|l-basement>l-plaza|titan|104|approx|c|
 E|11|eren-eats-hammer|Эрен получает Молотоборца|Челюстями Порко Эрен раскалывает кристалл. Райнер вытаскивает Порко.|l-plaza|eren,porco,mikasa,reiner|104|854, ночь|c||battle-liberio
-M|12|airship-arrives|Дирижабль идёт по огням на крышах|armin,hange,onyankopon|l-air-in>l-air|airship|104,105|assumed|c|С какой стороны он подошёл, не описано; когда на борт поднялся Армин, не проверено
+M|12|airship-arrives|Дирижабль идёт по огням на крышах|armin,hange,onyankopon|l-air-in>l-air|airship|104,105|assumed|c|С какой стороны он подошёл, не описано. Когда на борт поднялся Армин, источники пишут по-разному
 M|12|scouts-board|Разведчики поднимаются на борт|eren,mikasa,levi,jean,connie,sasha|l-plaza>l-air|odm|104,105|approx|c|
 M|13|gabi-falco-board|Габи и Фалько цепляются за дирижабль|gabi,falco|l-gate>l-plaza>l-air|odm|105|assumed|c|
 E|13|gabi-on-board|Габи на дирижабле|Она стреляет в Лобова и вместе с Фалько поднимается по его тросу.|l-air|gabi,falco|105|854, ночь|c||battle-liberio
@@ -354,6 +356,7 @@ E|3|zackly-death|Взрыв в кабинете Закклая||mitras|zackly,mi
 M|3|eren-escapes|Эрен выходит из тюрьмы|eren,floch,yeagerists|mil-prison>shiganshina|unknown|110,111,113|assumed|c|Больше ста солдат переходят к нему
 M|4|to-restaurant|Все дороги ведут в ресторан|gabi,falco,kaya|blouse-farm>restaurant|cart|111|assumed|c|
 E|5|restaurant|Правда о вине|Николо раскрывает: в вине жидкость Зика. Йегеристы захватывают разведчиков.|restaurant|niccolo,hange,gabi,falco,armin,mikasa,jean,connie|111,112|854|c|
+E|5.5|table-talk|Эрен за столом с друзьями|Эрен говорит Микасе и Армину жестокие слова. Армин бросается на него с кулаками.|restaurant|eren,armin,mikasa|112|854|c|
 M|6|prisoners-to-shig|Пленных везут в Шиганшину|armin,mikasa,jean,connie,gabi,falco|restaurant>shiganshina|cart|112,113|assumed|c|
 E|6|zeke-scream|Крик в лесу|Зик превращает отряд Леви. Леви побеждает его снова.|forest-zeke|zeke,levi|112,113|854|c||battle-forest
 M|7|levi-carts-zeke|Леви везёт Зика|levi,zeke|forest-zeke>maria-land|cart|113,114|assumed|p|Направление не проверено
@@ -376,10 +379,10 @@ E|2|shig-cleanup|Бой с титанами в Шиганшине|Шадис и 
 E|2|annie-wakes|Энни освобождается из кристалла||stohess|annie,hitch|124,125|854|c|
 M|3|connie-ragako|Конни увозит Фалько в Рагако|connie,falco|shiganshina>ragako|horse|125,126|approx|c|Прибыли на следующее утро
 M|3|armin-ragako|Армин и Габи догоняют|armin,gabi|shiganshina>ragako|horse|125,126|approx|c|
-M|3|annie-hitch|Энни и Хитч покидают Стохес|annie,hitch|stohess>ragako|horse|125,126|assumed|p|Где они встретили Армина, не проверено
+M|3|annie-hitch|Энни и Хитч покидают Стохес|annie,hitch|stohess>shiganshina|horse|125,126|assumed|c|У Шиганшины Энни уходит с Армином и Конни, Хитч находит записку
 E|4|connie-mercy|Конни отпускает Фалько||ragako|connie,falco,armin,gabi|126|854|c|
 E|4|hange-magath|Ханджи и Магат договариваются||forest-camp-854|hange,levi,magath,pieck|125,126|854|c|
-M|5|back-to-shig|Группа возвращается в Шиганшину|armin,connie,gabi,falco,annie|ragako>shiganshina|horse|126|assumed|c|
+M|5|back-to-shig|Группа возвращается в Шиганшину|armin,connie,gabi,falco|ragako>shiganshina|horse|126|assumed|c|
 E|5|cart-rescue|Побег из-под казни|Пик уносит Жана, Елену и Оньянкопона.|hq-shig|pieck,jean,yelena,onyankopon,floch|126|854|c|
 M|5|alliance-gathers|Союз собирается за городом|jean,mikasa,armin,connie,annie,reiner,pieck,yelena,onyankopon,gabi,falco|shiganshina>forest-camp-854|cart|126,127|assumed|c|
 E|6|campfire|Ночь у костра|Бывшие враги выясняют отношения. Жан узнаёт правду о Марко.|forest-camp-854|alliance,hange,magath,jean,reiner,annie|127|854, ночь|c|
@@ -407,7 +410,7 @@ M|9|rear-guard|Магат и Шадис идут к крейсеру|magath,shad
 M|9|ship-leaves|Корабль уходит|alliance|p-ship>p-out|ship|129|approx|c|
 E|9|magath-shadis|Гибель Магата и Шадиса|Они взрывают второй корабль, чтобы не было погони.|p-cruiser|magath,shadis|129|854|c||battle-port
 S|final|Битва Неба и Земли|130-139|854-857|war-arc,war-ch,rumbling,heaven,odiha,salta
-E|1|fleet-crushed|Гул доходит до Марлии|Мировой флот уничтожен.|marley-coast|eren,wall-titans,global-fleet|130|854|c||battle-rumbling
+E|1|fleet-crushed|Гул доходит до Марлии|Мировой флот уничтожен.|marley-coast|eren,wall-titans,global-fleet|130|854|c|Порт Акрифа|battle-rumbling
 M|1|ship-to-odiha|Корабль идёт в Одиху|alliance,hange,levi,armin,mikasa,jean,connie,reiner,annie,pieck,gabi,falco,kiyomi,azumabito,yelena,onyankopon,floch|world-paradis>odiha|ship|129,130,131|assumed|c|Флок тайно держится за корпус
 M|2|rumbling-liberio|Гул проходит Либерио|wall-titans|marley-coast>liberio|titan|131,132|assumed|c|Порядок городов не дан
 M|2|liberio-train|Элдийцы Либерио уезжают в форт Сальта|liberio-eldians|liberio>fort-salta|rail|125,133|assumed|c|
@@ -440,7 +443,7 @@ M|7.6|team-for-nape|Жан и Райнер идут к шее|reiner,jean|h-back
 E|7.6|armin-zeke|Армин говорит с Зиком в Путях|Зик соглашается помочь, и часть прежних титанов встаёт на сторону союза.|h-tail|armin,zeke|136,137|854|c|
 E|8|zeke-death|Гибель Зика|Армин убеждает Зика. Леви убивает его, и Гул останавливается.|h-back|zeke,levi,mikasa,connie|137|854|c||battle-heaven
 E|9|founder-head|Жан взрывает шею Прародителя|Армин превращается в Колосса и уничтожает тело.|h-nape|jean,armin,reiner,pieck|137|854|c||battle-heaven
-M|9.3|back-to-fort|Фалько уносит друзей к форту|falco,mikasa,levi,pieck|h-back>h-fort|titan|137|approx|c|
+M|9.3|back-to-fort|Фалько уносит друзей к форту|falco,mikasa,levi,pieck|h-back>h-fort|titan|137|approx|c|Жан, Конни и Габи остаются у форта
 E|9.3|gas-at-fort|Газ у форта|Элдийцы у форта становятся титанами, среди них Жан, Конни и Габи.|h-fort|liberio-eldians,jean,connie,gabi|138|854|c||battle-heaven
 M|9.6|reiner-holds|Райнер удерживает источник силы титанов|reiner|h-nape>h-crater|titan|137,138|approx|c|
 M|9.6|mikasa-last-flight|Микаса и Леви летят к Эрену|falco,mikasa,levi|h-fort>h-crater|titan|138|approx|c|

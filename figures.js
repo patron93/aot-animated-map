@@ -21,6 +21,11 @@ port-battle reiner,annie;port-shield annie,reiner;falco-jaw falco,pieck;fleet-cr
 /** Перемещения, где титан не указан способом передвижения. */
 const MOVE_TITAN = { 'eren-flung': ['eren'], 'reiner-drop': ['reiner'], 'duel-moves': ['eren', 'annie'] };
 
+/** Прозвища из защиты от спойлеров: фигурка и облик такие же, как у героя, которого они скрывают. */
+export function wearMasks(masks) {
+  for (const [mask, real] of masks) { TITANS[mask] = TITANS[real]; for (const list of [...Object.values(AS_TITAN), ...Object.values(MOVE_TITAN)]) if (list.includes(real)) list.push(mask); }
+}
+
 const G = {
   box: new THREE.BoxGeometry(1, 1, 1), ball: new THREE.SphereGeometry(1, 14, 10), cone: new THREE.ConeGeometry(1, 1, 10),
   limb: new THREE.CapsuleGeometry(.5, 1, 3, 8).translate(0, -1, 0).scale(1, .5, 1),          // длина 1, вниз от сустава
