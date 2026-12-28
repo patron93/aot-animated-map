@@ -44,4 +44,18 @@ for (const l of LANGS) for (const { name, target, title, maps } of pages) {
 <body><p><a href="${href}">${T.shareOpen}</a></p></body></html>
 `);
 }
+// Моменты без своей страницы: по-английски они идут через общую, чтобы превью в мессенджере не было русским.
+for (const l of LANGS.filter(l => l.dir)) {
+  const T = TEXT[l.lang];
+  fs.mkdirSync(path.join(out, l.dir, 'map'), { recursive: true });
+  fs.writeFileSync(path.join(out, l.dir, 'map', 'index.html'), `<!DOCTYPE html>
+<html lang="${l.lang}"><head><meta charset="utf-8"><title>${esc(T.shareSite)}</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta property="og:type" content="website"><meta property="og:title" content="${esc(T.shareSite)}"><meta property="og:description" content="${esc(T.shareText)}">
+<meta property="og:image" content="${PUBLIC}preview/trost.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>location.replace('${l.up}?lang=${l.lang}' + location.hash)</script></head>
+<body><p><a href="${l.up}?lang=${l.lang}">${T.shareOpen}</a></p></body></html>
+`);
+}
 console.log(pages.length, 'страниц на каждом из языков:', LANGS.length);

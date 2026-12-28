@@ -5,7 +5,7 @@ grisha-faye|From this day Grisha stops trusting the authorities. Grief and guilt
 restorationists-betrayed|His parents were raising Zeke as a secret helper of the underground. When they were nearly found out, he chose to save himself and his grandparents.
 kruger-owl|Kruger served in the Marleyan police and secretly helped the underground for years. He had little time left, and the power needed an heir.
 marcel-death|Marcel led the Warriors. Without him, Reiner talks the others into carrying on the mission instead of going home.
-scouts-return-845|Townspeople curse the scouts for wasting taxes. Against that, Eren's dream of joining them looks foolish to the neighbours.
+scouts-return-845|Townspeople curse the scouts for wasting taxes. Against that, Eren's dream of joining them looks foolish to the neighbors.
 outer-gate-breach|For a hundred years the walls never failed. Nobody was ready for a titan taller than the wall itself.
 carla-death|Hannes wanted to save all three, but he lost his nerve and took the children. From this day grows Eren's vow to wipe out the titans.
 inner-gate-breach|People lose about a third of their land. What is left behind Wall Rose cannot feed the refugees.
@@ -60,7 +60,7 @@ eren-vs-armored|Eren recalls the holds he learned from Annie. This time he wins 
 colossus-drops|The scouts' plan almost worked. Nobody thought the Colossal Titan could simply fall on top of them.
 forest-talk|The captors do not agree on everything either. Eren understands that their home is somewhere far beyond the walls.
 ymir-takes-historia|Ymir thinks Historia has no future inside the walls. So she decides for her without asking.
-on-armored-back|Bertholdt admits his comrades were dear to him. But he sees no way back for himself.
+on-armored-back|Bertolt admits his comrades were dear to him. But he sees no way back for himself.
 charge-49|Erwin does not have enough people for an ordinary assault. He draws titans after him and turns them on the Armored Titan.
 hannes-death|This is the very titan Hannes backed away from five years ago. Why the titans obeyed Eren, nobody yet understands.
 nick-murder|Nick gave the scouts a glimpse of the secret, and he was silenced. Hange notices skinned knuckles on a military policeman.
@@ -75,7 +75,7 @@ historia-refuses|Before, Historia tried to be what others wanted her to be. Here
 eren-hardens|Hardening eluded Eren for a long time. Now people have something to seal the breaches with.
 orvud-cannons|Rod's titan is about twice the size of the Colossal, but cannot stand up. It crawls to where there are many people.
 orvud-battle|Historia was advised not to go out on the wall. She insisted: the last blow had to be her decision.
-historia-queen|The new power needs a ruler people will trust. A victory before the whole town persuades better than any speech.
+historia-queen|The new government needs a ruler people will trust. A victory before the whole town persuades better than any speech.
 kenny-death|All his life Kenny tried to understand where the strong find kindness. He could have kept the serum, but gave it away.
 coronation|Military rule is needed so the country does not fall apart. Historia herself soon takes up an orphanage.
 two-months|Ordinary blades cannot pierce the Armored Titan. The thunder spears were invented for it.
@@ -90,11 +90,11 @@ outer-sealed|Five years ago it all began with this breach. It goes too smoothly,
 reiner-found|Armin puts himself in the enemy's place: where would you hide so that nobody thinks to look?
 beast-appears|The enemy is after the horses. Without them it is nearly impossible to get back from Shiganshina alive.
 two-fronts|Erwin splits his forces because they cannot lose anywhere. Lose Eren or the horses, and the expedition fails.
-eren-vs-reiner|Armour used to decide the fight. Over the past months Eren has learned hardening too.
+eren-vs-reiner|Armor used to decide the fight. Over the past months Eren has learned hardening too.
 thunder-spears|The weapon worked as intended. But the one they are killing trained beside them for three years.
-reiner-roar|Reiner calls on Bertholdt for help. Until this moment the scouts thought they had won.
-bertolt-armin-talk|Bertholdt used to hesitate. Now he speaks calmly and takes the decision on himself.
-colossus-blast|The Colossal transformation itself acts like a bomb. Bertholdt first made sure Reiner would survive it.
+reiner-roar|Reiner calls on Bertolt for help. Until this moment the scouts thought they had won.
+bertolt-armin-talk|Bertolt used to hesitate. Now he speaks calmly and takes the decision on himself.
+colossus-blast|The Colossal transformation itself acts like a bomb. Bertolt first made sure Reiner would survive it.
 beast-bombard|Zeke crushes rocks and throws them like grapeshot. The usual tactics against titans are no help here.
 eren-kicked|Even a titan cannot move the Colossal by force. Another way is needed.
 steam|The steam is both shield and weapon. While it pours out, there is no getting to the nape.
@@ -102,11 +102,11 @@ erwin-dream|Since childhood Erwin has wanted to prove his father was right. The 
 erwin-charge|The charge is meant to keep Zeke's eyes on the riders. Meanwhile Levi closes in from the side.
 levi-vs-beast|Levi promised Erwin he would kill the Beast Titan. He did not finish Zeke off at once, and that gives Pieck a chance.
 armored-second|Hardly any spears are left. Every miss may be the last.
-colossus-falls|Armin kept the Colossal Titan's attention to the very end. Bertholdt did not notice that Eren's titan was empty.
+colossus-falls|Armin kept the Colossal Titan's attention to the very end. Bertolt did not notice that Eren's titan was empty.
 zeke-meets-eren|Zeke talks to Eren like an acquaintance and promises to come back for him. How he knows Eren's father is not yet clear.
 reiner-rescued|Jean suggested not killing Reiner at once: his power could be passed to one of their own. That delay was enough for Pieck.
-serum-choice|One serum, two dying. Levi decides not to bring Erwin back to what he has at last left.
-basement-found|Five years went into reaching this key. The answer turns out to be not about titans but about people.
+serum-choice|One serum, two dying. Levi decides not to bring Erwin back to the hell he has finally left.
+basement-found|It took five years to get to use this key. The answer turns out to be not about titans but about people.
 truth-published|The truth could have been hidden so as not to frighten people. But it was lying that destroyed the old regime.
 medal-ceremony|Eren tells nobody what he saw. His friends only notice that he has grown quieter.
 maria-cleared|The last titans are finished off almost without losses: they are lured to the wall and a machine strikes the blow.
@@ -119,18 +119,18 @@ trenches|The story crosses to the other side of the sea. Here it is the people o
 train-derailed|Gabi wants to inherit the Armored Titan and prove that Eldians deserve trust. For that she risks her life.
 slava-line|They work as a pair: Porco brings the speed, Pieck carries machine gunners on her back.
 titan-drop|People are dropped like shells. For Marleyan officers this is ordinary tactics.
-second-train|Guns have learned to pierce titan armour. The age when titans settled any war is passing.
+second-train|Guns have learned to pierce titan armor. The age when titans settled any war is passing.
 fleet-sunk|Marley won a four-year war, but at too high a cost. So the military turns its mind to Paradis again.
 falco-letters|Falco pities the wounded man and simply wants to help. He does not ask who the letters are for.
 festival|Willy gathered envoys from all over the world to unite them against the island. He knows he has made himself a target.
 declaration|Eren waited for exactly these words. Civilians die too, and that is hard even for his friends to accept.
 war-hammer|The War Hammer forges weapons straight out of hardened matter. The Tyburs had hidden which of them holds the power.
 warriors-join|Not long ago the Warriors were storming another people's fort. Now they are defending their own home.
-harbor-destroyed|Armin sees below him what Bertholdt once saw. He inherited both the power and this weight.
+harbor-destroyed|Armin sees below him what Bertolt once saw. He inherited both the power and this weight.
 beast-staged|Only a few know of the deal. The Warriors are sure Zeke is dead.
 cart-down|Falco shields Pieck with his body. Jean fires all the same, but the steam knocks the shot off course.
 eren-eats-hammer|No ordinary weapon can break the crystal. Eren uses the Jaw Titan like a nutcracker.
-gabi-on-board|Gabi watched people she knew and neighbours die. She no longer thinks about how to get home.
+gabi-on-board|Gabi watched people she knew and neighbors die. She no longer thinks about how to get home.
 sasha-death|The two are alike: both were defending their own. For the friends this is the hardest loss of the raid.
 eren-jailed|The raid succeeded, but Eren left the army no choice. There is no trust between them any more.
 zackly-death|After the blast the army and Eren's supporters stop believing each other for good.
@@ -140,7 +140,7 @@ shadis-beaten|The Yeagerists demand that recruits prove their loyalty. Most obey
 spear-blast|At first even Zeke does not understand why he survived.
 pieck-trap|Pieck pretends she is ready to change sides. In fact she is setting Eren up.
 eren-vs-marley|Marley attacks sooner than the island expected. Eren needs one thing: to reach his brother.
-zeke-arrives|The brothers only need to touch. Everyone around is fighting over the last few metres between them.
+zeke-arrives|The brothers only need to touch. Everyone around is fighting over the last few meters between them.
 scream-shig|Colt begged Zeke to wait: his little brother was right there. Porco gives his power to Falco of his own will.
 eren-shot|For Gabi this is a debt to the dead. But the brothers still managed to touch.
 paths|Years may pass here while outside it is an instant. For the first time Ymir is offered a choice of her own.

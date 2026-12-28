@@ -37,12 +37,12 @@ E|graduation|The 104th graduates|The evening before the attack on Trost.
 M|to-trost-850|Cadets in Trost for graduation
 S|trost|The Battle of Trost
 M|scouts-leave-trost|The Survey Corps leaves on an expedition|How far they got is unknown
-E|trost-breach|The Colossal Titan breaks Trost's gate|Eren attacks it on the wall, but Bertholdt vanishes.
+E|trost-breach|The Colossal Titan breaks Trost's gate|Eren attacks it on the wall, but Bertolt vanishes.
 M|garrison-front|The Garrison moves to the front
 M|cadets-middle|Cadets take the middle line
 M|mikasa-rear|Mikasa is sent to the rear|The Garrison elite covers the evacuation
 M|trost-evacuation|Residents leave through the north gate
-E|trost-lines|Defence and evacuation|The Garrison in front, cadets in the middle, Mikasa in the rear by the north gate.
+E|trost-lines|Defense and evacuation|The Garrison in front, cadets in the middle, Mikasa in the rear by the north gate.
 M|titans-in-trost|Titans come through the breach
 M|squad34-forward|Squad 34 moves ahead
 E|eren-eaten|The loss of Squad 34|Eren saves Armin and ends up in a titan's mouth himself.
@@ -77,7 +77,7 @@ M|eren-to-court|Eren is held under the courthouse|Sources place the dungeon in t
 E|trial-eren|The trial of Eren|Eren is handed to the Survey Corps under Levi's watch.|A few days after Trost
 M|eren-to-castle|Eren rides to the old castle
 E|sonny-bean|The killing of Sonny and Bean|Annie kills the two captured titans.|Some sources name only Annie, another says Reiner was with her. Where the titans were held is not stated
-E|recruits-join|The 104th joins the Survey Corps|21 cadets, Reiner and Bertholdt among them.
+E|recruits-join|The 104th joins the Survey Corps|21 cadets, Reiner and Bertolt among them.
 M|castle-to-karanes|Gathering for the expedition
 S|exp57|The 57th Expedition
 M|exp57-out|Out of Karanes|Early morning
@@ -87,7 +87,7 @@ E|right-flank-destroyed|The right flank is wiped out|The Female Titan searches f
 E|horses-57|Help on the right flank|After the encounter with the Female Titan they are short of horses. Historia, then still Krista, brings them to Armin, Jean and Reiner.|Sources give chapter 23 or 24
 M|exp57-turn|Turn toward the forest|About an hour after setting out
 M|annie-to-forest|The hunt for Eren
-M|column-to-forest|The centre column enters the forest
+M|column-to-forest|The center column enters the forest
 M|annie-follows|The Female Titan catches up with Levi Squad
 E|forest-guard|Cordon at the forest's edge|The rest wait in the trees and keep titans out of the forest. Armin and Jean guess Erwin's plan.
 M|lure-to-trap|Levi Squad lures her into the trap
@@ -138,7 +138,7 @@ M|connie-to-utgard|Searching for a breach along the wall
 M|nanaba-to-utgard|The groups take shelter in the castle
 M|connie-at-castle|Connie's group enters the castle|Which side they came from is not described
 M|titans-at-castle|At night titans approach the castle
-E|castle-night|Titans at the castle walls|Nanaba, Gelgar, Henning and Lynne go out to fight. The unarmed recruits stay in the tower.
+E|castle-night|Titans at the castle walls|Nanaba, Gelgar, Henning and Lynne go out to fight. The recruits, who have no gear, stay in the tower.
 M|to-tower-door|The recruits go down to the door
 E|tower-door|Fight at the tower door|Small titans break in. Reiner is wounded.
 M|beast-stones|Stones fly at the tower|The Beast Titan throws them from the Wall Rose side
@@ -151,13 +151,13 @@ M|hange-at-castle|The scouts storm the castle|Which side they came from is not d
 E|castle-rescued|Rescue at the ruins|Ymir brings the tower down to stop the titans. Hange Squad finishes off the rest.
 S|clash|Eren's abduction and rescue
 M|to-rose-top|The squad climbs the wall|Jean's presence at this moment is not checked
-E|reiner-confession|Reiner's confession|Reiner calls himself the Armored Titan and Bertholdt the Colossal. Both transform.
+E|reiner-confession|Reiner's confession|Reiner calls himself the Armored Titan and Bertolt the Colossal. Both transform.
 M|armored-down|The Armored Titan jumps off the wall
 M|eren-down|Eren transforms and drops after him
 E|colossus-on-wall|The Colossal Titan holds the wall|It seizes Ymir and another soldier. Hange halts the squad because of the steam.
 M|hange-down|Hange leads the squad down
-E|eren-vs-armored|Eren against the Armored Titan|Eren wins the close fight: Hange tells him to strike at the joints in the armour.
-E|colossus-drops|The Colossal Titan falls from the wall|Reiner calls for help and Bertholdt crashes down on everyone.
+E|eren-vs-armored|Eren against the Armored Titan|Eren wins the close fight: Hange tells him to strike at the joints in the armor.
+E|colossus-drops|The Colossal Titan falls from the wall|Reiner calls for help and Bertolt crashes down on everyone.
 M|eren-kidnapped|Eren and Ymir are carried off
 M|pursuit|Erwin's pursuit|The main party waited on the wall; Erwin arrived later
 E|forest-talk|Talk in the forest|Eren learns that his captors are waiting for night. Ymir picks a side.
@@ -165,13 +165,13 @@ M|scouts-to-forest|The scouts ride to the forest
 E|ymir-takes-historia|Ymir seizes Historia|Ymir's titan swallows her and catches up with the Armored Titan.
 M|flight-from-forest|The Armored Titan flees
 M|friends-chase|The friends chase him on horseback
-E|on-armored-back|On the Armored Titan's back|The friends ask Bertholdt to let Eren go. He refuses.
+E|on-armored-back|On the Armored Titan's back|The friends ask Bertolt to let Eren go. He refuses.
 M|armored-to-plain|The Armored Titan pushes on
 M|erwin-lures|Erwin leads titans into his path
 E|charge-49|Erwin's charge|Erwin loses an arm but frees Eren.
 M|eren-mikasa-fall|Eren and Mikasa fall from the horse
 E|hannes-death|Death of Hannes and Eren's scream|A smiling titan eats Hannes. Eren commands titans for the first time.
-M|titans-turn|The titans rush the Armored Titan|Ymir stays to help Reiner and Bertholdt
+M|titans-turn|The titans rush the Armored Titan|Ymir stays to help Reiner and Bertolt
 M|scouts-retreat-50|Return behind Wall Rose
 M|warriors-to-shig-850|The Warriors leave for Shiganshina
 M|ymir-to-marley|Ymir goes to Marley|Her fate is known from a letter and later chapters; the route is not shown
@@ -226,7 +226,7 @@ E|departure|Departure from Trost|208 scouts are lowered from the wall at sunset.
 M|night-march|Night march|New moon, crystals give light; part of the way is walked leading the horses
 E|pieck-spots|Pieck spots the scouts|She warns Zeke. The Warriors put out the fire and scatter.|Where Pieck saw them is not shown
 M|reiner-hides|Reiner hides inside the wall
-M|bertolt-barrel|Bertholdt hides in a barrel|The Cart Titan carries the barrel
+M|bertolt-barrel|Bertolt hides in a barrel|The Cart Titan carries the barrel
 E|arrival|Dawn at Shiganshina|A hundred hooded soldiers fly to the outer gate, concealing Eren.
 M|eren-to-outer|Eren flies to the outer gate
 E|outer-sealed|The outer gate is sealed|Eren transforms and closes the breach with hardening.
@@ -243,13 +243,13 @@ M|reiner-climbs|The Armored Titan climbs the wall|The chapter summary and the ba
 M|levi-north|Levi moves north
 E|eren-bait|Eren as bait|Eren transforms inside the district. Reiner leaves the horses and goes after him.
 M|reiner-to-centre|The Armored Titan comes down into the town
-M|hange-to-centre|The squads head for the centre
-E|eren-vs-reiner|Eren against the Armored Titan|Eren's hardened fists break through the armour.
+M|hange-to-centre|The squads head for the center
+E|eren-vs-reiner|Eren against the Armored Titan|Eren's hardened fists break through the armor.
 E|thunder-spears|Thunder spears|Hange and Mikasa blind Reiner, and the squad blows open his nape.
 E|reiner-roar|The Armored Titan's roar|Reiner moves his consciousness into the titan body and sends a signal.
 M|barrel-throw|A barrel flies over the wall
-E|bertolt-armin-talk|Armin and Bertholdt talk|Bertholdt does not fall for the tricks. Mikasa wounds him and he gets away.
-M|bertolt-up|Bertholdt soars above the town
+E|bertolt-armin-talk|Armin and Bertolt talk|Bertolt does not fall for the tricks. Mikasa wounds him and he gets away.
+M|bertolt-up|Bertolt soars above the town
 E|colossus-blast|The Colossal Titan's blast|Hange Squad is destroyed and Moblit dies. A well saves Hange.
 M|moblit-saves-hange|Moblit pushes Hange into a well|The path is shown schematically
 E|beast-bombard|Stone barrage|Zeke wipes out Dirk's, Marlene's and Klaus's squads. The recruits are left with the horses.
@@ -268,7 +268,7 @@ M|levi-chases|Levi chases Zeke
 E|armin-plan|Armin's plan|Armin has noticed that the Colossal Titan grows thinner as it steams. He wakes Eren.
 E|armored-second|Second fight with the Armored Titan|Mikasa, Jean, Connie and Sasha attack, and Hange returns. Mikasa knocks Reiner out of the titan.
 M|armin-to-colossus|Armin clings to the Colossal Titan
-E|colossus-falls|The Colossal Titan is brought down|Armin holds on in the steam and burns. Eren leaves an empty shell and cuts Bertholdt out.
+E|colossus-falls|The Colossal Titan is brought down|Armin holds on in the steam and burns. Eren leaves an empty shell and cuts Bertolt out.
 M|eren-shell|Eren attacks with ODM gear
 M|eren-to-roof|Eren sets down on a roof
 E|zeke-meets-eren|Zeke meets Eren|Zeke promises to come back for Eren and leaves when he sees Levi.
@@ -278,7 +278,7 @@ M|floch-erwin|Floch carries Erwin|Sources do not explain how he got over the wal
 E|reiner-rescued|Pieck snatches Reiner away|Hange nearly dies.
 M|pieck-grabs-reiner|The Warriors take Reiner
 M|warriors-withdraw|The Warriors retreat|Last shown on the wall
-E|serum-choice|The choice on the roof|Levi chooses Armin. Armin's titan eats Bertholdt, and Erwin dies.
+E|serum-choice|The choice on the roof|Levi chooses Armin. Armin's titan eats Bertolt, and Erwin dies.
 M|team-to-roof|The squad gathers on the roof
 S|basement|The basement and the sea
 E|erwin-laid|Farewell to Erwin|The body is left in an empty house.
@@ -302,17 +302,17 @@ E|railway|A railway on Paradis|The friends talk about who will inherit Eren's po
 M|scouts-to-marley|The scouts travel to Marley|The town where they landed is not named in the sources read
 E|eren-leaves|Eren goes off alone|After the meetings in Marley, Eren disappears.|In which city is not checked
 S|slava|Fort Slava
-E|trenches|Trenches by the fort|800 Eldians prepare to advance on the fort. An armoured train keeps the titans from being released.
+E|trenches|Trenches by the fort|800 Eldians prepare to advance on the fort. An armored train keeps the titans from being released.
 M|gabi-run|Gabi runs to the rails alone
-E|train-derailed|Gabi blows up the armoured train|Porco covers her with the Jaw Titan.
-M|jaw-forward|The Jaw Titan breaks the defences
+E|train-derailed|Gabi blows up the armored train|Porco covers her with the Jaw Titan.
+M|jaw-forward|The Jaw Titan breaks the defenses
 M|cart-forward|The Cart Titan carries machine gunners
 E|slava-line|The front line is crushed|The Jaw and Cart Titans clear the way to the fort.
 M|airship-slava|An airship approaches the fort|Which side it came from is not described
 E|titan-drop|Titan airdrop|Eldians are dropped from the airship, and Zeke turns them with a scream.
 M|reiner-drop|Reiner leaps to the fort wall
-E|second-train|Reiner against the artillery|Shells pierce his armour and tear off an arm. Porco draws the fire.|Most likely a second armoured train fired, but it may have been the first one repaired
-M|zeke-lands|Zeke advances to the harbour
+E|second-train|Reiner against the artillery|Shells pierce his armor and tear off an arm. Porco draws the fire.|Most likely a second armored train fired, but it may have been the first one repaired
+M|zeke-lands|Zeke advances to the harbor
 E|fleet-fires|The fleet opens fire|The ships answer with a volley. Reiner shields Zeke with his body.
 M|zeke-throws|Zeke hurls shells at the ships
 E|fleet-sunk|The fleet is destroyed|Zeke shoots the ships to pieces. Reiner is badly wounded.
@@ -333,7 +333,7 @@ M|jaw-to-plaza|The Jaw Titan comes out into the square|The Panzer Unit pulls Pie
 M|cart-to-plaza|The Cart Titan comes out into the square
 M|beast-to-plaza|The Beast Titan comes out into the square|Where he came from is not described in the source
 E|warriors-join|The Warriors join the battle|The scouts now face the Jaw, Cart and Beast Titans. The War Hammer controls her titan from a crystal underground.
-E|harbor-destroyed|Armin destroys the harbour|The Colossal transformation sinks the fleet.
+E|harbor-destroyed|Armin destroys the harbor|The Colossal transformation sinks the fleet.
 E|beast-staged|Levi "kills" Zeke|The attack is staged: Zeke is in league with Eren.
 E|cart-down|Jean Squad stops the Cart Titan|The Panzer Unit dies. Falco and Gabi help carry Pieck away.
 M|reiner-wakes|Reiner climbs out of the basement
@@ -439,7 +439,7 @@ M|team-for-armin|Mikasa, Connie and Annie go after Armin
 M|team-for-nape|Jean and Reiner go for the neck
 E|armin-zeke|Armin speaks with Zeke in the Paths|Zeke agrees to help, and some of the former titans take the alliance's side.
 E|zeke-death|Death of Zeke|Armin convinces Zeke. Levi kills him, and the Rumbling stops.
-E|founder-head|Jean blows the Founder's neck|Armin turns into the Colossal Titan and destroys the body.
+E|founder-head|Jean blows up the Founder's neck|Armin turns into the Colossal Titan and destroys the body.
 M|back-to-fort|Falco carries the friends to the fort|Jean, Connie and Gabi stay at the fort
 E|gas-at-fort|Gas at the fort|The Eldians at the fort become titans, Jean, Connie and Gabi among them.
 M|reiner-holds|Reiner holds back the source of the titan power

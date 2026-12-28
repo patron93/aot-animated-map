@@ -8,7 +8,7 @@ export { MAIN, code };
 export const HERO = 'hero-';
 
 /** name: hero-участник или code(арка или событие). paged: у момента есть страница с превью. */
-export const linkFor = (name, paged) => SITE + (paged ? `s/${window.LANG === 'ru' ? '' : window.LANG + '/'}${name}/` : `?lang=${window.LANG}#${name}`);
+export const linkFor = (name, paged) => SITE + (paged ? `s/${window.LANG === 'ru' ? '' : window.LANG + '/'}${name}/` : window.LANG === 'ru' ? `?lang=ru#${name}` : `s/${window.LANG}/map/#${name}`);
 
 /** Копирует ссылку; если браузер не разрешает, отдаёт адрес, чтобы показать его текстом. */
 export async function copyLink(url) {

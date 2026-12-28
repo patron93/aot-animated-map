@@ -2,7 +2,7 @@
 window.TEXT = window.TEXT || {};
 window.TEXT.en = {
   way: { foot: 'on foot', horse: 'on horseback', cart: 'by cart', ship: 'by ship', boat: 'by boat', rail: 'by train', airship: 'by airship', 'flying-boat': 'by flying boat', odm: 'with ODM gear', titan: 'as a titan', projectile: 'thrown', thrown: 'knocked away', unknown: '' },
-  groups: /^(Survey|Levi Squad|Hange Squad|Squad|First|Army|Liberio|Military|World|Alliance|Azumabito|Mid-East|Pure|Titans|Zeke's|Kenny's|Wall|104th|Recruits|Pastor|Ymir the)/,
+  groups: /^(Survey|Levi Squad|Hange Squad|Squad|First|Army|Liberio|Military|World|Alliance|Azumabito|Mid-East|Pure|Titans|Zeke's|Kenny's|Wall|104th|Recruits|Pastor|Ymir the|Female|Colossal|Armored|Beast|Smiling)/,
   andMore: (names, n) => `${names} and ${n} more`,
   play: 'Play',
   pause: 'Pause',
@@ -38,6 +38,7 @@ window.TEXT.en = {
   checking: 'Checking…',
   soundHeard: context => 'The map has just played a loud sound. If you did not hear it, turn the volume up with your device buttons, then press “I can\'t hear it”: the sound will take another route. State: ' + context + '.',
   soundBroken: text => `The sound did not start. Send this text: ${text}.`,
+  hz: 'Hz', pathNormal: 'normal route', pathBackup: 'backup route', player: 'player',
   soundOn: 'Turn sound on',
   soundOff: 'Turn sound off',
   sources: chapters => 'Chapters: ' + chapters.replace('extra:', 'extra ').replace(/,(?=\S)/g, ', '),
@@ -79,12 +80,12 @@ window.TEXT.en = {
   shownUpTo: ch => `Shown up to chapter ${ch}`,
   loading: 'Loading',
   loadFailed: 'The map did not load. Check your connection and reload the page. A recent browser is needed: on iPhone and iPad that is iOS 16.4 or later.',
-  outside: 'Beyond the walls',
+  outside: 'Outside',
   hizuru: 'Hizuru',
   warriors: 'Warriors',
   before845: 'before 845',
   masks: {"colossal": "Colossal Titan", "armored": "Armored Titan", "female": "Female Titan", "beast": "Beast Titan", "smiling": "Smiling Titan"},
-  early: ['Krista Lenz', 'Historia', 'Ymir', 'Reiner Braun', 'Bertholdt Hoover', 'Annie Leonhart', 'Annie Leonhart', 'Levi', 'Kenny', 'Zeke', 'Pieck', 'Yelena', 'Levi Squad'],
+  early: ['Krista Lenz', 'Historia', 'Ymir', 'Reiner Braun', 'Bertolt Hoover', 'Annie Leonhart', 'Annie Leonhart', 'Levi', 'Kenny', 'Zeke', 'Pieck', 'Yelena', 'Levi Squad'],
   until: {"enlist-104": {"text": "Eren, Mikasa and Armin begin training."}, "trost-breach": {"text": "Eren attacks it on the wall, but the Colossal Titan vanishes."}, "recruits-join": {"text": "21 cadets join the scouts."}, "horses-57": {"text": "After the encounter with the Female Titan they are short of horses. Krista brings them to Armin, Jean and Reiner."}, "annie-slips": {"title": "The Female Titan slips away", "text": "Titans devour her body. The person inside leaves unnoticed."}, "annie-disguised": {"title": "The enemy catches up with the squad in a scout's uniform"}, "ragako-titans-north": {"title": "Titans advance on the base"}, "zeke-over-rose": {"title": "The Beast Titan leaves over Wall Rose"}, "zeke-beats-reiner": {"title": "The Beast Titan and Reiner clash", "text": "The Beast Titan beats Reiner: the Warriors will wait for the Survey Corps in Shiganshina instead of going after Annie.", "comment": "Reiner wanted to get Annie back first. The Beast Titan decides otherwise and proves his right by force."}, "sonny-bean": {"text": "Someone kills the two captured titans. The culprit is not found."}},
   // страницы s/ для мессенджеров (tools/share.js)
   shareArc: (n, chapters) => `Arc ${n}: ${/[-,]/.test(chapters) ? 'chapters' : 'chapter'} ${chapters}`,
@@ -97,6 +98,7 @@ window.TEXT.en = {
   // Постоянные надписи из index.html: по-русски они стоят прямо там, здесь перевод по data-t.
   html: {
     title: 'Attack on Titan World Map',
+    halfSpeed: '0.5×',
     fan: 'Unofficial fan project',
     map: 'Map',
     noteOpen: 'Comment',
@@ -124,7 +126,7 @@ window.TEXT.en = {
     notAffiliated: 'An unofficial fan project, not affiliated with the rights holders. Attack on Titan belongs to Hajime Isayama and the publishers.',
     solid: 'the route is known, the line is drawn approximately',
     dots: 'part of the route is assumed',
-    figures: 'Figures are symbolic: their height is exaggerated, and titans are told apart by size, colour and label. Each side has its own fighting moves, but they are shared by all battles and do not recreate scenes from the manga or anime. What exactly gets destroyed is shown schematically.',
+    figures: 'Figures are symbolic: their height is exaggerated, and titans are told apart by size, color and label. Each side has its own fighting moves, but they are shared by all battles and do not recreate scenes from the manga or anime. What exactly gets destroyed is shown schematically.',
     accuracy: 'How accurate is this',
     accuracyText: 'The compass sides of the districts and the distances between the walls are known. Places marked ≈ are positioned approximately: the manga gives no coordinates for them. On the close-up maps the order of events comes from the sources, while points inside districts, buildings, fields and forests are schematic. The comments were written for this map in its own words and have not been checked against every chapter. Unnamed, unlabelled opponents are added to fights for clarity. The coastlines were drawn for this map. The chronology was checked against a fan wiki, not the manga itself.',
     credits: 'Sounds are real recordings under free licences. City murmur: <a href="https://freesound.org/s/394702/" target="_blank" rel="noopener">hannagreen</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), gallop: <a href="https://freesound.org/s/403026/" target="_blank" rel="noopener">Alan McKinney</a> (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>), trimmed and processed. The other recordings are CC0.',

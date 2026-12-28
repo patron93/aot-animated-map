@@ -74,13 +74,15 @@ function trim(limit) {
 
 /* ---------- Запуск ---------- */
 async function open(choice) {
-  if (LANG !== 'ru') { await Promise.all(['story', 'notes', 'world'].map(name => import(`./text/${name}.${LANG}.js`))); translate(); }   // перевод до очистки: защита правит уже переведённое
-  const guarded = choice !== ALL; if (guarded) trim(+choice);
-  /** guarded: часть истории скрыта. masks: прозвище → герой, чтобы фигурка и роль в бою остались прежними. */
-  window.GUARD = { guarded, masks: Object.entries(window.CAST).filter(([, p]) => p.real).map(([mask, p]) => [mask, p.real]) };
-  $('guard-now').value = choice; $('guard-bar').hidden = !guarded; $('guard-label').textContent = T.shownUpTo(choice);
   $('ask').hidden = true; $('app').inert = false;
-  try { await import('./app.js'); }
+  try {
+    if (LANG !== 'ru') { await Promise.all(['story', 'notes', 'world'].map(name => import(`./text/${name}.${LANG}.js`))); translate(); }   // перевод до очистки: защита правит уже переведённое
+    const guarded = choice !== ALL; if (guarded) trim(+choice);
+    /** guarded: часть истории скрыта. masks: прозвище → герой, чтобы фигурка и роль в бою остались прежними. */
+    window.GUARD = { guarded, masks: Object.entries(window.CAST).filter(([, p]) => p.real).map(([mask, p]) => [mask, p.real]) };
+    $('guard-now').value = choice; $('guard-bar').hidden = !guarded; $('guard-label').textContent = T.shownUpTo(choice);
+    await import('./app.js');
+  }
   catch (e) {
     const box = $('fail'); if (box.textContent.startsWith(T.loading)) box.textContent = T.loadFailed;
     throw e;

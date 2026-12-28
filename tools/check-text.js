@@ -20,4 +20,10 @@ same('интерфейс', Object.keys(TEXT.ru), Object.keys(TEXT.en).filter(k =
 const page = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
 same('index.html', [...page.matchAll(/data-t(?:-title|-label|-ph)?="(\w+)"/g)].map(m => m[1]), Object.keys(TEXT.en.html).filter(k => k !== 'title' || page.includes('data-t="title"')));
 
+// Русские строки прямо в коде карты: их надо выносить в text/.
+for (const f of ['app.js', 'cards.js', 'cinema.js', 'tour.js', 'sound.js', 'links.js']) {
+  const code = fs.readFileSync(path.join(root, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');
+  for (const m of code.matchAll(/(['`])(?:(?!\1)[^\\\n])*[А-Яа-яЁё](?:(?!\1)[^\\\n])*\1/g)) if (!m[0].includes('WebGL')) bad.push(`${f}: строка не вынесена ${m[0]}`);
+}
+
 console.log(bad.length ? bad.join('\n') : 'оба языка на месте'); process.exit(bad.length ? 1 : 0);

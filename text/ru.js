@@ -38,6 +38,7 @@ window.TEXT.ru = {
   checking: 'Проверяю…',
   soundHeard: context => 'Карта сейчас подала громкий звук. Если ты его не слышишь, прибавь громкость кнопками устройства, потом нажми «Не слышу»: звук пойдёт другим путём. Состояние: ' + context + '.',
   soundBroken: text => `Звук не пошёл. Пришли этот текст: ${text}.`,
+  hz: 'Гц', pathNormal: 'обычный путь', pathBackup: 'запасной путь', player: 'проигрыватель',
   soundOn: 'Включить звук',
   soundOff: 'Выключить звук',
   sources: chapters => 'Главы: ' + chapters.replace('extra:', 'доп. ').replace(/,(?=\S)/g, ', '),
