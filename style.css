@@ -24,6 +24,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;min-he
 header{position:absolute;left:20px;top:14px;pointer-events:none;max-width:calc(100% - 40px);text-shadow:0 0 6px #ffffffc0,0 0 14px #ffffffa0}
 h1{font:600 clamp(24px,3vw,38px)/1.08 Oswald,sans-serif;margin:0}
 #clock{font-size:17px;font-weight:700;margin:4px 0 0}
+#fan{font-size:14px;margin:2px 0 0}
 #maps{position:absolute;right:14px;top:14px;display:flex;background:var(--panel);border-radius:6px;overflow:hidden}
 #maps button{padding:0 14px}#close{font:inherit;min-height:44px;border:0;border-left:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px;max-width:170px}#close.on{background:var(--deep);color:#fff}#maps [aria-pressed=true]{background:var(--deep);color:#fff}
 #caption{position:absolute;left:20px;bottom:18px;width:min(460px,calc(100% - 40px));background:var(--panel);padding:14px 16px;border-radius:6px;max-height:48%;overflow:auto}
@@ -69,7 +70,7 @@ aside{grid-area:side;background:var(--panel);display:flex;flex-direction:column;
   aside{display:none;position:absolute;inset:auto 0 var(--bar,108px);height:64%;z-index:3;border-top:1px solid var(--line)}
   .open aside{display:flex}#sheet{display:block;margin-left:auto}
   header{left:12px;top:8px}h1{font-size:22px}#clock{font-size:15px;margin:0}
-  #maps{left:12px;right:auto;top:62px}#maps button,#close{padding:0 9px;font-size:14px}
+  #maps{left:12px;right:auto;top:80px}#fan{font-size:13px;margin:0}#maps button,#close{padding:0 9px;font-size:14px}
   #caption{left:10px;bottom:10px;width:calc(100% - 20px);padding:10px 12px;max-height:42%}#caption h2{font-size:18px}#text{font-size:15px}
   #bar{padding:6px 10px;gap:4px}#track{flex-basis:100%;order:-1}#bar button,#speed{padding:0 8px;font-size:14px}#play{min-width:74px}
 }
@@ -100,12 +101,21 @@ aside{grid-area:side;background:var(--panel);display:flex;flex-direction:column;
 @media(prefers-reduced-motion:reduce){#note,#info{animation:none}}
 #tools{display:flex;gap:8px}#tools button{display:flex;align-items:center;gap:7px}.sound .quiet,.sound.off .loud{display:none}.sound.off .quiet{display:inline}#volume{width:100%;height:36px;margin:0 0 12px;accent-color:var(--deep)}
 @media(max-width:820px){
-  #tools{position:fixed;right:12px;top:62px;z-index:1;gap:6px}#bar #tools button{width:46px;padding:0;justify-content:center;background:var(--deep)}#tools span{display:none}
-  #note{left:10px;right:10px;top:116px;bottom:auto;width:auto;padding:10px 14px 14px}#note-text{font-size:16px}
+  #tools{position:fixed;right:12px;top:80px;z-index:1;gap:6px}#bar #tools button{width:46px;padding:0;justify-content:center;background:var(--deep)}#tools span{display:none}
+  #note{left:10px;right:10px;top:134px;bottom:auto;width:auto;padding:10px 14px 14px}#note-text{font-size:16px}
   #info{background:#fff;left:10px;right:10px;top:auto;bottom:10px;width:auto;max-height:62%}#settings{right:10px}
   #gear span{display:none}#bar{gap:3px}#bar button,#speed{padding:0 6px;font-size:13px}#play{min-width:64px}#speed{width:52px}#sheet{margin-left:auto}
   .place,.mover{padding:3px 8px;font-size:12px}.place.big{font-size:14px}
 }
+
+/* Защита от спойлеров */
+#guard-bar{display:flex;align-items:center;gap:14px;padding:0 16px;background:#eef3ef;border-bottom:1px solid var(--line);font-size:14px;flex:none}#guard-bar span{flex:1}#guard-bar button{padding:0;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+#settings #guard-now{margin-bottom:12px}
+#ask{position:fixed;inset:0;z-index:9;display:grid;place-items:center;overflow:auto;padding:16px;background:#12231c}
+#ask>div{width:min(460px,100%);background:var(--panel);border-radius:10px;padding:24px 26px}
+#ask h2{font:600 28px/1.15 Oswald,sans-serif;margin:0 0 8px}#ask p{margin:0 0 16px}#ask label{display:block;font-weight:700;margin:20px 0 6px}
+#ask button,#ask select{width:100%;min-height:48px;border-radius:6px;font:inherit}#ask button{background:var(--deep);color:#fff;font-weight:700}#ask button:hover{background:#2f4d41}#ask #ask-all{background:var(--mark);color:var(--ink)}
+#ask select{border:1px solid #a9b7af;background:#fff;color:var(--ink);padding:0 10px;margin-bottom:8px}#ask .small{font-size:14px;color:var(--soft);margin:14px 0 0}
 
 /* Кино */
 #app.cinema{grid-template:minmax(0,1fr)/minmax(0,1fr);grid-template-areas:"view";background:#000}

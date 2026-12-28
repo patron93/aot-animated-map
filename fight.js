@@ -19,6 +19,8 @@ right-flank-destroyed annie;utgard-siege +pure-titans;tower-door +pure-titans;ym
 trenches +mid-east;train-derailed +mid-east;slava-line mid-east;titan-drop mid-east;second-train mid-east;fleet-fires +mid-east;zeke-scream zeke,+pure-titans;pieck-trap pieck,porco;scream-shig pixis,nile;eren-vs-marley reiner,porco,pieck,magath;
 shig-cleanup +pure-titans;port-battle floch,yeagerists;port-shield +yeagerists;falco-jaw floch,+yeagerists;fleet-crushed wall-titans,eren;floch-shoots floch;odiha-stand wall-titans;landing +pure-titans;pieck-stopped +pure-titans;falco-saves +pure-titans;zeke-death zeke,+pure-titans;founder-head +pure-titans`
   .replace(/\n/g, '').split(';').map(s => { const [id, who] = s.split(' '); return [id, who.split(',')]; }));
+/** То же для ролей в бою. */
+export function maskFoes(masks) { for (const [mask, real] of masks) for (const list of Object.values(FOES)) if (list.includes(real)) list.push(mask); }
 const ENEMY = new Set(['marley', 'titans']);
 /** Уходят от боя, а не дерутся. */
 const AWAY = new Set(['townsfolk', 'dimo', 'nick', 'willy', 'liberio-eldians', 'refugees', 'gabi', 'falco', 'colt', 'historia', 'azumabito', 'global-fleet']);
