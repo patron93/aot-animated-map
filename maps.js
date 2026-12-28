@@ -31,15 +31,17 @@
     put(0, 0, y, w, h, d);
     if (n) { put(1, 0, y + h / 2 - .35, w + .02, .7, d + 1.2); put(2, 0, y - h / 2 + 1, w, 1.6, d + .5); for (let i = 0; i < n; i++) put(3 + i, ((i + .5) / n - .5) * w, y - .3, 1.3, h - 1.2, d + 1); }
     m.castShadow = m.receiveShadow = m.userData.wall = true; kit.scene.add(m);
+    kit.pieces.push({ kind: 'wall', x, z, y: y - h / 2, size: Math.min(9, w), tall: h, long: [Math.cos(dir) * w, -Math.sin(dir) * w], parts: Array.from({ length: m.count }, (_, i) => ({ mesh: m, i, role: 'body' })) });
   }
   /** Кольцо стены из прямых блоков; у высоких стен есть карниз и опоры. */
   function ring(kit, cx, cz, r, h, thick, material, from = 0, to = Math.PI * 2, base) {
     const n = Math.max(10, Math.round(r * (to - from) / 1.6)), step = (to - from) / n, high = h > 6, m = new kit.THREE.InstancedMesh(kit.box, material, high ? n * 2 + Math.ceil(n / 5) : n * 2), o = new kit.THREE.Object3D(); let q = 0;
     const put = (a, r2, y, w, hh, d) => { o.position.set(cx + Math.sin(a) * r2, y, cz + Math.cos(a) * r2); o.rotation.y = a; o.scale.set(w, hh, d); o.updateMatrix(); m.setMatrixAt(q++, o.matrix); };
     for (let i = 0; i < n; i++) {
-      const a = from + (i + .5) * step, y = base ?? kit.ground(cx + Math.sin(a) * r, cz + Math.cos(a) * r), w = r * step * 1.06;
+      const a = from + (i + .5) * step, y = base ?? kit.ground(cx + Math.sin(a) * r, cz + Math.cos(a) * r), w = r * step * 1.06, first = q;
       put(a, r, y + h / 2 - .4, w, h + .8, thick); put(a, r, y + h - h * .035, w, h * .07 + .06, high ? thick + 1.2 : thick * 1.25);
       if (high && i % 5 === 0) put(a, r, y + h / 2 - .7, 1.3, h - .6, thick + 1);
+      kit.pieces.push({ kind: 'wall', x: cx + Math.sin(a) * r, z: cz + Math.cos(a) * r, y: y - .4, size: Math.max(w, thick), tall: h, parts: Array.from({ length: q - first }, (_, k) => ({ mesh: m, i: first + k, role: 'body' })) });
     }
     m.count = q; m.castShadow = m.receiveShadow = m.userData.wall = true; kit.scene.add(m);
   }
@@ -131,7 +133,7 @@
       build(kit) {
         const M = kit.stone('#eae1cb'), H = 10, spots = [];
         const block = (u, v, w, h, d, y) => { const [x, z] = toWorld(u, v); rampart(kit, x, z, w, h, d, y, turn, M); };
-        block(-54.5, 0, 101, H + 1, 3, H / 2); block(54.5, 0, 101, H + 1, 3, H / 2);
+        for (const s of [-1, 1]) { block(s * 57.5, 0, 95, H + 1, 3, H / 2); block(s * 7, 0, 6, H + 1, 3, H / 2); }   // куски у ворот отдельно: их ломает Бронированный
         const gap = 4 / R, [cx, cz] = toWorld(0, 0); ring(kit, cx, cz, R, H, 2.6, M, turn - Math.PI / 2, turn - gap, .6); ring(kit, cx, cz, R, H, 2.6, M, turn + gap, turn + Math.PI / 2, .6);
         block(0, 0, 9, 3.4, 3.2, 9); block(0, R, 9, 3.4, 3.2, 9);
         const free = Object.entries(places).filter(([, p]) => !(p[3]?.h > 8)).map(([k, p]) => [p[0], p[1], room(k, clear.includes(k) ? 8 : 5.5)]);

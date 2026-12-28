@@ -6,6 +6,7 @@ import { scenery, groundMaterial, lights, daylight, moodOf } from './scenery.js'
 import { FIGHT_BEAT, isFight, maskFoes, arenaOf, joinsFight, fightCast, stageFight, playFight, effects } from './fight.js';
 import { closeInfo, closeNote, infoOpen, noteOpen, notesMode, openInfo, openNote, setupCards, tickNote } from './cards.js';
 import { createCinema } from './cinema.js';
+import { createRuins } from './ruins.js';
 import { lushMap, setGrass, sow } from './grass.js';
 import { cue, forgetCues, hearPlace, setMuted, setVolume, setupSound, soundState, titleSound } from './sound.js';
 
@@ -60,6 +61,7 @@ function layout() {
   }
 }
 parse();
+const find = id => items.find(i => i.id === id);
 /** Часть истории скрыта: карты и места, до которых зритель не дошёл, не показываем и не называем. */
 const open = GUARD.guarded ? new Set(items.flatMap(i => [i.map, ...i.places.map(p => i.map + '/' + p)])) : null;
 if (open) { IDS = IDS.filter(id => open.has(id)); CLOSE = CLOSE.filter(id => open.has(id)); }
@@ -113,7 +115,7 @@ function buildMap(id) {
   }
   const side = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); side.computeVertexNormals();
   scene.add(new THREE.Mesh(side, mat(MAPS[id].parent && !C.sea ? '#80664a' : '#2f7486', { side: THREE.DoubleSide })));
-  const kit = { THREE, scene, box, mat, rnd, ground: C.ground, worn: [] }; Object.assign(kit, scenery(kit));
+  const kit = { THREE, scene, box, mat, rnd, ground: C.ground, worn: [], pieces: [] }; Object.assign(kit, scenery(kit));
   if (!C.parent || C.sea) kit.sea(H);
   C.build(kit);
   const heights = Float32Array.from({ length: p.count }, (_, i) => p.getY(i)), lush = lushMap(C, heights, colors, n, [...kit.worn, ...wallFeet(scene)]);
@@ -122,7 +124,7 @@ function buildMap(id) {
   if (C.parent && !C.mood) kit.meadow(H, (x, z) => lush[at(z) * (n + 1) + at(x)]);
   kit.smoke();
 
-  const M = { ...C, id, scene, light, grass: C.parent ? sow(scene, H, n, colors, heights, lush) : () => {}, places: {}, routes: new Map(), labels: [] };
+  const M = { ...C, id, scene, light, ruins: createRuins({ ...kit, id, places: C.places }, find, a => arcs.find(x => x.id === a)?.start ?? Infinity), grass: C.parent ? sow(scene, H, n, colors, heights, lush) : () => {}, places: {}, routes: new Map(), labels: [] };
   const size = C.parent ? 1 : 1.15;
   for (const [key, [x, z, name, o = {}]] of Object.entries(C.places)) {
     if (open && !open.has(id + '/' + key)) continue;
@@ -203,6 +205,7 @@ function showMap(id) {
 
 /* ---------- Комментарии и карточки ---------- */
 const { NOTES } = window;
+let hero = null;                                             // чью историю сейчас рассказываем
 let noted = -1, hovered = null;                               // noted: шаг, чей комментарий уже показан
 const held = () => noteOpen() || infoOpen() || cinema.holds();
 /** Комментарий всплывает после того, как событие показано: у боя ближе к концу. */
@@ -228,7 +231,7 @@ function placeCard(key) {
 function whoCard(ids) {
   if (ids.length > 1) return openInfo({ kind: 'Отряд', title: crowd(ids), facts: ['Кто идёт этим маршрутом. Нажми на имя, чтобы узнать больше.'], listTitle: 'Участники', list: ids.map(id => ({ title: CAST[id].name, meta: SIDES[CAST[id].side][0], open: () => whoCard([id]) })), actions: [] });
   const [id] = ids, own = items.filter(i => i.who.includes(id)), last = own.filter(i => i.t0 <= t).sort((a, b) => a.t1 - b.t1).at(-1), { list, more } = past(own);
-  openInfo({ kind: SIDES[CAST[id].side][0], color: colorOf(id), title: CAST[id].name, facts: last ? ['Где сейчас: ' + (MAPS[last.map].parent ? MAPS[last.map].title + ', ' : '') + MAPS[last.map].places[last.places.at(-1)][2] + '.'] : [], listTitle: 'Что уже было', list, more, actions: [['Показать весь путь', () => { if (filter?.who !== id) setFilter({ who: id, name: CAST[id].name }); }]] });
+  openInfo({ kind: SIDES[CAST[id].side][0], color: colorOf(id), title: CAST[id].name, facts: last ? ['Где сейчас: ' + (MAPS[last.map].parent ? MAPS[last.map].title + ', ' : '') + MAPS[last.map].places[last.places.at(-1)][2] + '.'] : [], listTitle: 'Что уже было', list, more, actions: [['Смотреть историю', () => tellStory(id)], ['Показать весь путь', () => { if (filter?.who !== id) setFilter({ who: id, name: CAST[id].name }); }]] });
 }
 /** Что под указателем: ближайшая метка или фигурка в пределах нескольких пикселей. */
 function pick(px, py, spare) {
@@ -255,8 +258,33 @@ function setupPointer() {
 /* ---------- Кино и звук ---------- */
 const cinema = createCinema({
   guarded: GUARD.guarded, camera, controls, arcs, now: () => ({ arc: beats[current].arc, map: shown.id }), isPlaying: () => playing, play: on => setPlaying(on), cardSound: titleSound,
-  begin() { closeInfo(); closeNote(); setAuto(true); }, end() { closeNote(); setAuto(true); },
+  begin() { closeInfo(); closeNote(); setAuto(true); }, end() { hero = null; closeNote(); setAuto(true); }, focus: heroFocus, outro: () => hero && CAST[hero].name,
 });
+/** Показывает всю историю одного участника подряд: только его события и пути, камера идёт за ним. */
+function tellStory(id) {
+  if (filter?.who !== id) setFilter({ who: id, name: CAST[id].name });
+  const own = beats.filter(beatFits), minutes = Math.max(1, Math.round((own.reduce((s, b) => s + b.len, 0) + 4.6 * new Set(own.map(b => b.arc)).size) / 60));
+  hero = id; seek(step(-1, 1)); cinema.enter(['История героя', CAST[id].name, `${plural(own.length, 'сцена', 'сцены', 'сцен')} · около ${plural(minutes, 'минуты', 'минут', 'минут')}, если не считать комментарии`]);
+}
+/** Фигурка героя в этом шаге: в отряде на маршруте или среди участников события. */
+function heroBody() {
+  const r = movers.find(r => r.item.who.includes(hero)); if (r) return { at: r.token.position, move: true, size: r.team.members[0]?.body.size || 2, label: r.label };
+  const m = stage?.members.find(m => m.id === hero && m.body.visible); return m ? { at: m.body.position, size: m.titan ? m.body.size : 2, label: m.label } : null;
+}
+const HERO_FAR = { world: 58, island: 34 }, heroAt = new THREE.Vector3();
+function heroFocus() {
+  const h = hero && heroBody(); if (!h) return null;
+  const arena = closeUp && stage?.fight && shown.places[arenaOf(mainOf(beats[current]))], wide = Math.max(1, 1.1 / camera.aspect);
+  heroAt.copy(h.at); if (arena) { heroAt.lerp(v3.set(arena.x, h.at.y, arena.z), .5); heroAt.y = Math.min(heroAt.y, arena.y + 6) + stage.fight.tall * .25; return { at: heroAt }; }   // в бою держим в кадре и противника
+  heroAt.y += h.size * .5; return { at: heroAt, dist: ((HERO_FAR[shown.id] || 28) + h.size * 2.4) * wide };
+}
+/** Золотое кольцо под ногами героя, чтобы не терять его в толпе. */
+const halo = new THREE.Mesh(new THREE.RingGeometry(.78, 1, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: '#f2b632', transparent: true, opacity: .9, depthTest: false, toneMapped: false, fog: false })); halo.renderOrder = 4;
+function drawHalo() {
+  const h = hero && heroBody(); halo.visible = !!h; heroLabel?.classList.toggle('hero', false); heroLabel = h?.label; heroLabel?.classList.toggle('hero', true); if (!h) return;
+  if (halo.parent !== shown.scene) shown.scene.add(halo); halo.position.set(h.at.x, (h.at.y > 8 ? h.at.y : heightAt(h.at.x, h.at.z)) + .5, h.at.z); halo.scale.setScalar(figureScale() * (h.size > 3 ? h.size * .42 : h.move ? 2.4 : 1.5));
+}
+let heroLabel = null;
 /** Сколько секунд до смены карты или арки; если её впереди нет, бесконечность. */
 function cutIn() {
   if (!playing || !cinema.isOn() || held()) return Infinity;
@@ -356,7 +384,7 @@ function filterText() {
 function setFilter(f) {
   filter = f && f.who === filter?.who && f.place === filter?.place ? null : f;
   if (filter && !items.some(matches)) { filter = null; }
-  $('filter').hidden = !filter;
+  $('filter').hidden = !filter; $('tell').hidden = !filter?.who;
   listStory(); openTab('story');
   if (filter && !beatFits(beats[current])) { const k = step(current, 1); t = k >= 0 ? k : step(current, -1); }
   current = -1; refresh();
@@ -389,7 +417,7 @@ function buildPanels() {
   }
   $('find').oninput = e => { const q = e.target.value.trim().toLowerCase(); for (const li of $('people').children) li.hidden = q ? !li.dataset.name?.includes(q) : false; };
   for (const tab of TABS) $('tab-' + tab).onclick = () => openTab(tab);
-  $('clear').onclick = () => setFilter(null);
+  $('clear').onclick = () => setFilter(null); $('tell').onclick = () => { if (filter?.who) tellStory(filter.who); };
   $('seek').max = END;
   $('seek').oninput = e => { if (filter) setFilter(null); seek(+e.target.value); };
   $('play').onclick = () => setPlaying(!playing);
@@ -440,11 +468,13 @@ function moveTeam(r, k, moving) {
   if (noise) soundAt(noise, r.item.id, Math.floor(way * (noise === 'step' ? 5.5 / (lead.size || 5) : noise === 'wire' ? .35 : 2.4) / Math.PI), p.x, p.y, p.z, lead.size || 2);
 }
 const fx = effects(); fx.cue = soundAt;
+/** Где сейчас отряд, который что-то несёт. */
+const carried = item => { const r = shown.routes.get(item); return r?.live ? r.token.position : null; };
 let stage = null;
 function drawStage() {
   const b = beats[current], i = mainOf(b), battle = isFight(i), at = !i.move && shown.places[battle ? arenaOf(i) : i.places[0]], key = at ? `${shown.id} ${current} ${i.id}` : '';
   if (stage?.key !== key) {
-    if (stage) { fx.group.removeFromParent(); stage.group.removeFromParent(); stage.members.forEach(m => m.label?.remove()); stage = null; forgetCues(); }
+    if (stage) { stage.group.removeFromParent(); stage.members.forEach(m => m.label?.remove()); stage = null; forgetCues(); }
     if (!at) return;
     const going = items.filter(x => x.move && x.map === shown.id && visible(x) && x.t1 > current + .1), busy = new Set(going.filter(x => !joins(x)).flatMap(x => x.who));
     const guests = battle ? going.filter(x => joins(x) && x.places.at(-1) === at.key).flatMap(x => x.who) : [];
@@ -469,9 +499,8 @@ function drawStage() {
   const late = new Set(stage.late.filter(x => t < joinAt(x)).flatMap(x => x.who));
   for (const m of stage.members) { m.body.position.set(...home(m)); m.big = m.titan ? s : s * 1.35; m.body.scale.setScalar(m.big); m.body.visible = !late.has(m.id); }
   if (stage.fight) {
-    const len = beats[current].len, light = shown.light.sun.intensity / 3.4 + .1;
-    fx.begin(shown.scene, H * renderer.getPixelRatio() / 2 / Math.tan(camera.fov * Math.PI / 360), Math.min(1, light));
-    playFight(stage.fight, (t - current) * len, len, { x: at.x, z: at.z, scale: s, wall, away, ground: heightAt, home, start: (startOf(beats[current]) - current) * len }, fx); fx.end();
+    const len = beats[current].len;
+    playFight(stage.fight, (t - current) * len, len, { x: at.x, z: at.z, scale: s, wall, away, ground: heightAt, home, start: (startOf(beats[current]) - current) * len }, fx);
   }
   for (const m of stage.members) { const lying = Math.cos(m.body.rotation.x || 0); m.top = m.body.position.y + (m.body.size || 2) * m.big * Math.max(.2, lying) + .4; }
 }
@@ -480,12 +509,12 @@ function drawPlaces(clock) {
   for (const p of Object.values(shown.places)) {
     const now = hot.has(p.key), battle = now && i.battle && i.places[0] === p.key;
     p.now = now; p.used = used.has(p.key);
-    p.pin.visible = (p.used || p.big) && !(now && closeUp); p.pin.scale.setScalar(p.size * (now ? 1 : .9));
+    p.pin.visible = (hero ? now : p.used || p.big) && !(now && closeUp); p.pin.scale.setScalar(p.size * (now ? 1 : .9));
     p.pin.material.color.set(battle ? '#c8372f' : now ? '#f2b632' : '#eaf4ee'); p.pin.material.opacity = p === hovered ? 1 : now ? .9 : .72;
     if (p.battle !== !!battle) { p.battle = !!battle; p.label.w = 0; } p.label.classList.toggle('now', now && !battle); p.label.classList.toggle('battle', !!battle);
   }
   const at = shown.places[i.places[i.move ? i.places.length - 1 : 0]], pulse = (clock * .6) % 1;
-  shown.ring.visible = !!at && !closeUp;
+  shown.ring.visible = !!at && !closeUp && !hero;
   if (at) { shown.ring.position.set(at.x, at.y + .4, at.z); shown.ring.scale.setScalar((still ? 4 : 2 + pulse * 5) * (shown.parent ? 1.2 : 1)); shown.ring.material.opacity = still ? .9 : 1 - pulse; shown.ring.material.color.set(i.battle ? '#d2362d' : '#f2b632'); }
 }
 function drawLabels() {
@@ -545,7 +574,8 @@ function frame(now, snap) {
   daylight({ scene: shown.scene, ...shown.light }, mood, snap || still ? Infinity : dt, wind, camera, controls.target);
   shown.grass(camera.position.distanceTo(controls.target));
   hearPlace(shown, mood === 'night' || mood === 'dusk', beats[current].items.some(i => i.who.includes('wall-titans')), closeUp, playing && !wait, cinema.holds());
-  drawRoutes(); drawStage(); drawPlaces(wind);
+  drawRoutes(); fx.begin(shown.scene, H * renderer.getPixelRatio() / 2 / Math.tan(camera.fov * Math.PI / 360), Math.min(1, shown.light.sun.intensity / 3.4 + .1));
+  drawStage(); shown.ruins.draw(t, beats[current].len, fx, carried); fx.end(); drawPlaces(wind); drawHalo();
   renderer.render(shown.scene, camera); drawLabels();
 }
 function resize() { W = $('view').clientWidth; H = $('view').clientHeight; renderer.setSize(W, H); camera.aspect = W / H; camera.updateProjectionMatrix(); if (auto && current >= 0) goal = frameBeat(); }
@@ -556,7 +586,7 @@ function start(saved) {
   if (saved?.filter) filter = saved.filter;
   t = saved?.t ?? byHash()?.start ?? arcs.find(a => a.id === 'fall').start;
   refresh(); listStory(); markStory();
-  if (filter) { $('filter').hidden = false; filterText(); }
+  if (filter) { $('filter').hidden = false; $('tell').hidden = !filter.who; filterText(); }
   if (goal) jump(goal);
   setPlaying(saved ? saved.playing : !still);
   new ResizeObserver(resize).observe($('view'));
