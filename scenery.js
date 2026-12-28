@@ -224,12 +224,17 @@ const parsed = Object.fromEntries(Object.entries(MOODS).map(([k, [sky, sun, powe
 export const moodOf = text => /ночь/.test(text) ? 'night' : /рассвет/.test(text) ? 'dawn' : /закат|вечер/.test(text) ? 'dusk' : /утро/.test(text) ? 'morning' : 'day';
 const now = { ...parsed.day, sky: parsed.day.sky.clone(), sun: parsed.day.sun.clone(), dir: parsed.day.dir.clone(), up: parsed.day.up.clone(), down: parsed.day.down.clone() };
 
+/** Солнце одно на все карты: у каждого своя карта теней по 32 МБ, и на телефоне память кончалась бы после нескольких мест. */
+const sun = new THREE.DirectionalLight(); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0005; sun.shadow.normalBias = .12; sun.shadow.radius = 3;
+/** Чёткость теней. Менять до первого кадра. */
+export const setShadow = size => sun.shadow.mapSize.set(size, size);
 export function lights(scene) {
-  const sun = new THREE.DirectionalLight(), sky = new THREE.HemisphereLight(); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0005; sun.shadow.normalBias = .12; sun.shadow.radius = 3;
-  scene.background = new THREE.Color(); scene.fog = new THREE.Fog('#fff', 100, 500); scene.add(sun, sun.target, sky); return { sun, sky };
+  const sky = new THREE.HemisphereLight();
+  scene.background = new THREE.Color(); scene.fog = new THREE.Fog('#fff', 100, 500); scene.add(sky); return { sun, sky };
 }
 /** Каждый кадр: плавно ведёт свет к нужному времени суток и держит тени чёткими там, куда смотрит камера. */
 export function daylight({ scene, sun, sky }, mood, dt, clock, camera, target) {
+  if (sun.parent !== scene) scene.add(sun, sun.target);
   const to = parsed[mood], k = dt === Infinity ? 1 : 1 - Math.exp(-dt * 1.6), far = camera.position.distanceTo(target);
   for (const c of ['sky', 'sun', 'up', 'down', 'dir']) now[c].lerp(to[c], k); for (const n of ['power', 'fill', 'glow']) now[n] += (to[n] - now[n]) * k;
   scene.background.copy(now.sky); scene.fog.color.copy(now.sky); scene.fog.near = far * 1.15; scene.fog.far = far * 3.4 + 60;

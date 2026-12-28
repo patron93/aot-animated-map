@@ -86,7 +86,11 @@ async function open(choice) {
   window.GUARD = { guarded, masks: Object.entries(window.CAST).filter(([, p]) => p.real).map(([mask, p]) => [mask, p.real]) };
   $('guard-now').value = choice; $('guard-bar').hidden = !guarded; $('guard-label').textContent = `Показано до главы ${choice}`;
   $('ask').hidden = true; $('app').inert = false;
-  await import('./app.js');
+  try { await import('./app.js'); }
+  catch (e) {
+    const box = $('fail'); if (box.textContent.startsWith('Загружаю')) box.textContent = 'Карта не загрузилась. Проверь интернет и обнови страницу. Нужен свежий браузер: на iPhone и iPad это iOS 16.4 или новее.';
+    throw e;
+  }
 }
 options($('ask-step')); options($('guard-now')); $('guard-now').append(new Option('Показывать всё', ALL));
 $('guard-now').onchange = e => change(e.target.value);
