@@ -2,25 +2,31 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
-/** Общие для всех карт значения шейдеров: время и сила ночных огней. */
-const shared = { clock: { value: 0 }, sway: { value: 1 } };
+/** Общие для всех карт значения шейдеров: время, сила ветра и середина травяного поля. */
+export const shared = { clock: { value: 0 }, sway: { value: 1 }, eye: { value: new THREE.Vector2() } };
 const windows = [], lamps = [];                                // материалы, которые светятся ночью
 const std = (color, extra) => new THREE.MeshStandardMaterial({ color, roughness: .9, ...extra });
 const hash = (a, b = 0) => { const v = Math.sin(a * 127.1 + b * 311.7 + 7.3) * 43758.5453; return v - Math.floor(v); };
 
 /* ---------- Шейдеры поверх стандартного материала ---------- */
-const NOISE = `
+export const HASH = `
 float h21(vec2 p){ p=fract(p*vec2(123.34,456.21)); p+=dot(p,p+45.32); return fract(p.x*p.y); }
 float vnoise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y); }
+`;
+const NOISE = `${HASH}
 vec2 brick(vec2 p,vec2 size){ p/=size; p.x+=.5*mod(floor(p.y),2.); vec2 f=fract(p),e=min(f,1.-f)*size; float w=max(fwidth(p.y*size.y),.0001); float line=1.-smoothstep(.03,.03+w*1.2,min(e.x,e.y)); return vec2(line*(1.-smoothstep(.12,.5,w)),h21(floor(p))); }
 `;
+/** Пятна луга: где суше, где сочнее. Один расчёт для земли и травы, иначе они разойдутся цветом. */
+export const MEADOW = `
+vec3 meadow(vec3 c,vec2 p,float lush){ float a=vnoise(p*.043+3.)*.7+vnoise(p*.19)*.3,b=vnoise(p*.071+19.)*.65+vnoise(p*.31+7.)*.35; c=mix(c,c*vec3(.66,.86,.62),lush*smoothstep(.45,.75,a)); return mix(c,c*vec3(1.24,1.07,.78),lush*smoothstep(.5,.78,b)*clamp(c.g/max(c.r,.01)*2.-1.2,.25,1.)); }
+`;
 /** Добавляет в стандартный материал мировые координаты (vW) и свой расчёт цвета. */
-function patch(material, color, { vertex = '', head = '', normal = '' } = {}) {
+function patch(material, color, { vertex = '', head = '', normal = '', pre = '' } = {}) {
   material.onBeforeCompile = s => {
     Object.assign(s.uniforms, { uClock: shared.clock, uSway: shared.sway });
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vW; uniform float uClock,uSway; ${head}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvec4 wp=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nwp=instanceMatrix*wp;\n#endif\nwp=modelMatrix*wp; vW=wp.xyz; ${vertex}`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW; uniform float uClock; ${head.replace(/attribute[^;]*;/g, '')} ${NOISE}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vW; uniform float uClock; ${head.replace(/attribute[^;]*;/g, '')} ${NOISE} ${pre}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${color}`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${normal}`);
   };
@@ -36,13 +42,19 @@ function stone(color, scale = 1) {
     diffuseColor.rgb*=(.9+.14*b.y)*(1.-.3*b.x)*(.86+.2*stain); if(abs(fn.y)<.7) diffuseColor.rgb*=mix(.74,1.,smoothstep(0.,3.2,vW.y));`);
 }
 
-/** Земля: мелкая неровность цвета, брусчатка там, где vPave=1, и медленные тени облаков. */
-export function groundMaterial(flat) {
-  return patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, flatShading: flat }), `
-    float d1=vnoise(vW.xz*1.7),d2=vnoise(vW.xz*.23); diffuseColor.rgb*=.84+.2*d1+.14*d2;
-    vec2 pb=brick(vW.xz+vec2(d2*.2,0.),vec2(.95,.7)); diffuseColor.rgb*=mix(1.,(.9+.18*pb.y)*(1.-.34*pb.x),smoothstep(.4,.6,vPave));
-    float cloud=smoothstep(.52,.78,vnoise(vW.xz*.021+vec2(uClock*.012,uClock*.005))); diffuseColor.rgb*=1.-.17*cloud;`,
-  { head: 'attribute float pave; varying float vPave;', vertex: 'vPave=pave;' });
+/** Земля: луг пятнами, протоптанная почва по его краям, мелкий рельеф, брусчатка там, где vPave=1, и медленные тени облаков. */
+export function groundMaterial() {
+  return patch(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }), `
+    float grain=fwidth(vW.x)+fwidth(vW.z), close=1.-smoothstep(.12,.7,grain), mid=1.-smoothstep(.5,3.,grain), soilHere=1.-smoothstep(.4,.6,vPave);
+    float d1=vnoise(vW.xz*1.7),d2=vnoise(vW.xz*.23),d3=vnoise(vW.xz*6.3),d4=vnoise(vW.xz*vec2(17.,15.));
+    float lush=smoothstep(.22,.6,vLush+(d1-.5)*.34*mid+(d2-.5)*.22), rim=lush*(1.-lush)*4.;
+    vec3 soil=diffuseColor.rgb; soil*=.8+.22*d1+.2*d2; soil*=mix(1.,.8+.4*d3,close*.8*soilHere); soil=mix(soil,soil*vec3(.68,.6,.5),smoothstep(.72,.8,d4)*close*.5*soilHere);
+    vec3 turf=meadow(diffuseColor.rgb,vW.xz,1.); turf*=.8+.2*d1+.16*d2; turf*=mix(1.,.62+.42*d3+.34*d4,close*.8);
+    diffuseColor.rgb=mix(soil,turf,lush); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.34,.24,.13)*(.75+.5*d3),rim*.42*soilHere*step(.02,vLush));
+    vec2 pb=brick(vW.xz+vec2(d2*.2,0.),vec2(.95,.7)); diffuseColor.rgb*=mix(1.,(.9+.18*pb.y)*(1.-.34*pb.x),1.-soilHere);
+    float cloud=smoothstep(.42,.8,vnoise(vW.xz*.021+vec2(uClock*.012,uClock*.005))*.75+vnoise(vW.xz*.06+vec2(uClock*.02,3.))*.25); diffuseColor.rgb*=1.-.2*cloud;`,
+  { head: `attribute float pave; attribute float lush; varying float vPave; varying float vLush;`, vertex: 'vPave=pave; vLush=lush;', pre: MEADOW,
+    normal: `if(close>.01){ vec2 e=vec2(.07,0.); float n0=vnoise(vW.xz*3.1)+.5*vnoise(vW.xz*8.); vec2 slope=vec2(vnoise((vW.xz+e.xy)*3.1)+.5*vnoise((vW.xz+e.xy)*8.)-n0,vnoise((vW.xz+e.yx)*3.1)+.5*vnoise((vW.xz+e.yx)*8.)-n0)/e.x; normal=normalize(normal-(viewMatrix*vec4(slope.x,0.,slope.y,0.)).xyz*.09*close*soilHere); }` });
 }
 
 /** Вода: бегущая рябь, блики и пена у берега. depth: глубина под точкой. */
@@ -93,8 +105,12 @@ const TREES = {
   fir: () => mergeGeometries([tint(new THREE.CylinderGeometry(.06, .09, .4, 5).translate(0, .2, 0), '#8a6a4a'), ...[[.5, .75, .6], [.4, .66, 1], [.28, .56, 1.4]].map(([r, h, y], i) => tint(new THREE.ConeGeometry(r, h, 7).rotateY(i).translate(0, y, 0), ['#c9d8c2', '#e4efdc', '#ffffff'][i]))]),
   leaf: () => mergeGeometries([tint(new THREE.CylinderGeometry(.06, .1, .8, 5).translate(0, .4, 0), '#8a6a4a'), tint(blob(.48, 0, 1.05, 0, 1), '#e2ecd2'), tint(blob(.34, .3, .86, .12, 2), '#cbdcb8'), tint(blob(.36, -.2, 1.34, -.12, 3), '#ffffff')]),
 };
-const BUSH = () => mergeGeometries([tint(blob(.4, 0, .28, 0, 4), '#ffffff'), tint(blob(.28, .32, .2, .1, 5), '#d5e2c4')]);
-const TUFT = () => { const g = new THREE.BufferGeometry(), p = []; for (let i = 0; i < 5; i++) { const a = i * 1.26, x = Math.sin(a) * .14, z = Math.cos(a) * .14, w = .05; p.push(x - w * Math.cos(a), 0, z + w * Math.sin(a), x + w * Math.cos(a), 0, z - w * Math.sin(a), x * 2.6, .55 + .2 * hash(i), z * 2.6); } g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.computeVertexNormals(); return g; };
+/** Куст: тёмная середина и листья, торчащие во все стороны. */
+const BUSH = () => {
+  const pos = [], v = new THREE.Vector3(), a = new THREE.Vector3(), tones = ['#ffffff', '#dfeccb', '#f6f3c9'], parts = [tint(blob(.34, 0, .24, 0, 4), '#8fa67e'), tint(blob(.23, .32, .17, .1, 5), '#8fa67e')];
+  for (let t = 0; t < 3; t++) { pos.length = 0; for (let i = 0; i < 46; i++) { const k = i * 3 + t, big = hash(k, 1) < .66, up = hash(k, 2) * 1.15 - .15, turn = hash(k, 3) * 6.283, side = Math.sqrt(1 - Math.min(1, up * up)), R = big ? .4 : .28, c = big ? [0, .26, 0] : [.32, .18, .1]; v.set(Math.sin(turn) * side, up, Math.cos(turn) * side); a.set(hash(k, 4) - .5, hash(k, 5) - .5, hash(k, 6) - .5).cross(v).normalize().multiplyScalar(.075); const p = v.clone().multiplyScalar(R * .82).add(new THREE.Vector3(...c)), q = v.clone().multiplyScalar(R * 1.12).add(new THREE.Vector3(...c)); q.y += .05; pos.push(p.x - a.x, p.y - a.y, p.z - a.z, p.x + a.x, p.y + a.y, p.z + a.z, q.x + a.z * .6, q.y, q.z - a.x * .6); } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos.slice(), 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((n, i) => i % 3 === 1 ? n + .3 : n), 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2)); parts.push(tint(g, tones[t])); }
+  return mergeGeometries(parts);
+};
 
 /* ---------- Набор строителя карты ---------- */
 const ROOFS = ['#b0563a', '#94483a', '#c27547', '#7d5a4e', '#a8623f', '#6f6a72', '#8b5d3c'], PLASTER = ['#ffffff', '#f3e8d4', '#fff4e2', '#e4d9c6', '#f1dcc0', '#dfe3dc'];
@@ -110,6 +126,7 @@ export function scenery(kit) {
 
   /** Дома: три вида фасада, двускатные и вальмовые крыши, трубы, иногда второй ярус. spots: [x, z, размер, поворот]. */
   function houses(spots) {
+    for (const [x, z, s] of spots) kit.worn.push([x, z, s * 1.5]);
     const list = spots.map(([x, z, s, a = 0]) => { const q = hash(x, z), tall = .82 + hash(z, x) * .62; return { x, z, s, a, y: ground(x, z), h: s * tall, kind: Math.floor(q * 3), hip: hash(x * 3, z) < .36, q, pitch: s * (.55 + .3 * hash(x, z * 5)) }; });
     for (let k = 0; k < 3; k++) many(kit.box, facade(k), list.filter(b => b.kind === k), (o, b) => { o.position.set(b.x, b.y + b.h / 2 - .1, b.z); o.rotation.y = b.a; o.scale.set(b.s, b.h + .2, b.s * 1.24); }, { colors: b => PLASTER[Math.floor(hash(b.z, b.x * 2) * PLASTER.length)] });
     for (const hip of [false, true]) many(roofShape(hip ? .3 : 0), hip ? roofMat : [roofMat, std('#e6dac2')], list.filter(b => b.hip === hip), (o, b) => { o.position.set(b.x, b.y + b.h - .06, b.z); o.rotation.y = b.a; o.scale.set(b.s * 1.24, b.pitch, b.s * 1.42); }, { colors: b => ROOFS[Math.floor(b.q * 97) % ROOFS.length] });
@@ -119,23 +136,24 @@ export function scenery(kit) {
   }
   /** Деревья: ели и лиственные вперемешку. mix: доля лиственных. */
   function trees(spots, mix = .45) {
+    for (const [x, z, s] of spots) kit.worn.push([x, z, Math.max(1.2, s * .5)]);
     const sway = patch(std('#fff', { vertexColors: true, flatShading: true }), 'diffuseColor.rgb*=.9+.2*vnoise(vW.xz*.4);', { vertex: 'transformed.x+=uSway*sin(uClock*1.1+wp.x*.35+wp.z*.2)*.035*transformed.y;' });
     const leafy = p => hash(p[0] * .7, p[1] * .9) < mix, set = (o, [x, z, s], i) => { const k = s * (.85 + .4 * hash(i, 3)); o.position.set(x, ground(x, z) - .05, z); o.rotation.y = i * 2.4; o.scale.set(k, k * (.92 + .3 * hash(i, 9)), k); };
     many(TREES.fir(), sway, spots.filter(p => !leafy(p)), set, { tall: spots[0]?.[2] > 3, colors: (p, i) => ['#3f7350', '#4c8157', '#346347', '#5a8a55'][i % 4] });
     many(TREES.leaf(), sway, spots.filter(leafy), set, { tall: spots[0]?.[2] > 3, colors: (p, i) => ['#79a04c', '#8fae55', '#648f47', '#a3a951', '#c09a4b'][Math.floor(hash(i, 5) * 4.25)] });
   }
-  /** Трава, кусты и камни там, где земля зелёная. free(x, z): можно ли здесь ставить. */
-  function meadow(half, paint, free) {
-    const tufts = [], bushes = [], rocks = []; let n = 0;
-    for (let i = 0; i < 9000 && n < 2100; i++) {
-      const x = (hash(i, 11) - .5) * half * 1.94, z = (hash(i, 23) - .5) * half * 1.94, y = ground(x, z); paint(c, x, z, y);
-      if (y < .5 || c.g < c.r * 1.04 || !free(x, z)) continue;
-      n++; const q = hash(i, 37); (q < .84 ? tufts : q < .93 ? bushes : rocks).push([x, y, z, .7 + hash(i, 41) * .8, q]);
+  /** Кусты, камни и галька. lush(x, z): насколько здесь зелено; галька лежит по краям троп. */
+  function meadow(half, lush) {
+    const bushes = [], rocks = [], pebbles = [];
+    for (let i = 0; i < 9000; i++) {
+      const x = (hash(i, 11) - .5) * half * 1.94, z = (hash(i, 23) - .5) * half * 1.94, g = lush(x, z), q = hash(i, 37), it = [x, ground(x, z), z, .5 + hash(i, 41) ** 2 * 1.3, q]; if (g < .1) continue;
+      if (g < .75) pebbles.push(it); else if (g > .9 && q < .03) (q < .018 ? bushes : rocks).push(it);
     }
-    const put = (o, [x, y, z, s], i) => { o.position.set(x, y - .03, z); o.rotation.y = i; o.scale.setScalar(s); };
-    many(TUFT(), std('#fff', { side: THREE.DoubleSide }), tufts, (o, p, i) => { put(o, p, i); o.scale.multiplyScalar(1.5); }, { shadow: false, colors: p => ['#a9bd62', '#8fab54', '#c4c270', '#dfd08a'][Math.floor(p[4] * 40) % 4] });
-    many(BUSH(), std('#fff', { vertexColors: true, flatShading: true }), bushes, (o, p, i) => { put(o, p, i); o.scale.multiplyScalar(1.7); }, { colors: (p, i) => ['#6c9348', '#7fa352', '#557f45'][i % 3] });
-    many(new THREE.DodecahedronGeometry(.6, 0), std('#a59c8c', { flatShading: true }), rocks, (o, p, i) => { put(o, p, i); o.scale.y *= .6; });
+    const put = (o, [x, y, z, s], i) => { o.position.set(x, y - .03, z); o.rotation.set(hash(i, 2) * .4, i * 1.7, hash(i, 3) * .4); o.scale.setScalar(s); };
+    many(BUSH(), patch(std('#fff', { vertexColors: true, side: THREE.DoubleSide }), '', { normal: 'normal=normalize(vNormal);' }), bushes, (o, p, i) => { put(o, p, i); o.scale.multiplyScalar(1.7); }, { colors: (p, i) => ['#86a94f', '#97b558', '#6f9a4c'][i % 3] });
+    const grey = std('#fff', { flatShading: true }), hue = p => ['#a59c8c', '#948b7d', '#b3a992', '#8a8478'][Math.floor(p[4] * 9973) % 4];
+    many(blob(.6, 0, 0, 0, 7), grey, rocks, (o, p, i) => { put(o, p, i); o.scale.y *= .62; o.scale.x *= 1.3; }, { colors: hue });
+    many(new THREE.DodecahedronGeometry(.14, 0), grey, pebbles, (o, p, i) => { put(o, p, i); o.scale.y *= .6; }, { shadow: false, colors: hue });
   }
   /** Море во всю карту. */
   function sea(half) {
@@ -216,5 +234,5 @@ export function daylight({ scene, sun, sky }, mood, dt, clock, camera, target) {
   const R = Math.min(170, Math.max(36, far * .78)), C = sun.shadow.camera, cell = R / 512, x = Math.round(target.x / cell) * cell, z = Math.round(target.z / cell) * cell;
   if (Math.abs(C.right - R) > R * .04) { Object.assign(C, { left: -R, right: R, top: R, bottom: -R, near: 1, far: 460 }); C.updateProjectionMatrix(); }
   sun.target.position.set(x, 0, z); sun.position.copy(now.dir).normalize().multiplyScalar(230).add(sun.target.position);
-  shared.clock.value = clock; windows.forEach(m => { m.emissiveIntensity = now.glow; }); lamps.forEach(m => { m.emissiveIntensity = now.glow * 1.6; });
+  shared.clock.value = clock; shared.eye.value.set(target.x + (camera.position.x - target.x) * .3, target.z + (camera.position.z - target.z) * .3); windows.forEach(m => { m.emissiveIntensity = now.glow; }); lamps.forEach(m => { m.emissiveIntensity = now.glow * 1.6; });
 }

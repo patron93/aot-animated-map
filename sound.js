@@ -1,69 +1,71 @@
-// Звук. Всё синтезируется в браузере из шума и простых волн: ни записей, ни музыки из аниме здесь нет.
+// Звук. Живые записи со свободными лицензиями из папки audio/ (кто записал и откуда: audio/SOUNDS.md). Ничего из аниме здесь нет.
 // Фон зависит от места и времени суток, а удары, шаги и выстрелы приходят из сцены вызовом cue().
+import { CUTS, LOOPS, LEAD, EDGE } from './audio/index.js';
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), any = (a, b) => a + Math.random() * (b - a);
+const fetched = async (ctx, name) => { const r = await fetch(new URL(`./audio/${name}.mp3`, import.meta.url)); if (!r.ok) throw new Error(name); return ctx.decodeAudioData(await r.arrayBuffer()); };
 
 /** Собирает звуковой набор на любом контексте, в том числе на автономном для проверки уровней. */
 export function buildSound(ctx) {
-  const out = ctx.createGain(), limit = ctx.createDynamicsCompressor(); limit.threshold.value = -18; limit.ratio.value = 8; limit.attack.value = .004; limit.release.value = .2; const soft = ctx.createWaveShaper(); soft.curve = Float32Array.from({ length: 257 }, (_, i) => { const x = i / 128 - 1, v = Math.abs(x); return v < .6 ? x : Math.sign(x) * (.6 + .32 * Math.tanh((v - .6) / .32)); }); out.connect(limit).connect(soft).connect(ctx.destination);   // если всё звучит разом, громкие пики скругляются, а не хрипят
-  const noise = ctx.createBuffer(1, ctx.sampleRate * 5, ctx.sampleRate), d = noise.getChannelData(0); let brown = 0;
-  for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; brown = brown * .97 + w * .12; d[i] = w * .5 + brown * .6; }
-  const effects = ctx.createGain(), backdrop = ctx.createGain(); effects.connect(out); backdrop.connect(out); effects.gain.value = 2.2;
-  const rare = ctx.createGain(); rare.gain.value = 3; rare.connect(backdrop);                                  // птицы, колокол и прочие редкие звуки
+  const out = ctx.createGain(), limit = ctx.createDynamicsCompressor(); limit.threshold.value = -18; limit.ratio.value = 6; limit.attack.value = .004; limit.release.value = .2; const soft = ctx.createWaveShaper(); soft.curve = Float32Array.from({ length: 257 }, (_, i) => { const x = i / 128 - 1, v = Math.abs(x); return v < .6 ? x : Math.sign(x) * (.6 + .32 * Math.tanh((v - .6) / .32)); }); out.connect(limit).connect(soft).connect(ctx.destination);   // если всё звучит разом, громкие пики скругляются, а не хрипят
+  const effects = ctx.createGain(), backdrop = ctx.createGain(), rare = ctx.createGain(); effects.connect(out); backdrop.connect(out); rare.connect(backdrop); effects.gain.value = 1.15; rare.gain.value = .16;
+  // Отзвук пространства: без него запись звучит так, будто её включили прямо у уха
+  const room = ctx.createConvolver(), echo = ctx.createGain(), tail = ctx.createBuffer(2, ctx.sampleRate * 1.6, ctx.sampleRate); echo.gain.value = .22;
+  for (let ch = 0; ch < 2; ch++) { const d = tail.getChannelData(ch); let low = 0; for (let i = 0; i < d.length; i++) { const t = i / ctx.sampleRate; low += (Math.random() * 2 - 1 - low) * (.5 * Math.exp(-t * 2) + .06); d[i] = low * Math.exp(-t * 4.6) * Math.min(1, t * 60); } }
+  room.buffer = tail; effects.connect(room); rare.connect(room); room.connect(echo).connect(out);
 
-  /** Короткий шумовой удар: фильтр едет от f0 к f1. */
-  function burst(type, f0, f1, q, length, volume, pan = 0, { at = 0, attack = .004, to = effects } = {}) {
-    const t = ctx.currentTime + at, s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(), p = ctx.createStereoPanner(); s.buffer = noise; f.type = type; f.Q.value = q;
-    f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + length); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, volume), t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + length); p.pan.value = pan;
-    s.connect(f).connect(g).connect(p).connect(to); s.start(t, any(0, 4)); s.stop(t + length + .05);
-  }
-  /** Короткий тон с затуханием. */
-  function tone(type, f0, f1, length, volume, pan = 0, { at = 0, attack = .004, to = effects } = {}) {
-    const t = ctx.currentTime + at, o = ctx.createOscillator(), g = ctx.createGain(), p = ctx.createStereoPanner(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + length);
-    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(.0002, volume), t + attack); g.gain.exponentialRampToValueAtTime(.0001, t + length); p.pan.value = pan; o.connect(g).connect(p).connect(to); o.start(t); o.stop(t + length + .05);
+  let bank = null, shift = 0; const last = {};
+  /** Одна дорожка со всеми короткими звуками. Браузеры по-разному срезают тишину в начале mp3, поэтому ищем первый звук сами. */
+  const ready = fetched(ctx, 'effects').then(b => { const d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .01) i++; shift = i / b.sampleRate - LEAD; bank = b; });
+  /** Играет случайный вариант записи. rate: ниже единицы звучит крупнее, cut: срез верхов в герцах, only: один определённый вариант. */
+  function hit(name, volume, pan = 0, { rate = 1, cut = 0, at = 0, only, to = effects } = {}) {
+    if (!bank || volume < .004) return;
+    const list = CUTS[name]; let i = only ?? Math.floor(Math.random() * list.length); if (only === undefined && i === last[name]) i = (i + 1) % list.length; last[name] = i;
+    const [from, length] = list[i], t = ctx.currentTime + at, s = ctx.createBufferSource(), g = ctx.createGain(), p = ctx.createStereoPanner(), f = ctx.createBiquadFilter();
+    s.buffer = bank; s.playbackRate.value = rate * any(.94, 1.06); g.gain.value = volume * any(.85, 1); p.pan.value = pan; f.type = 'lowpass'; f.Q.value = .3;
+    f.frequency.value = Math.min(cut || 18000, to === rare ? 7000 : 1600 + 16000 * clamp(volume * 1.4));                                                   // издалека верхов не слышно
+    s.connect(f).connect(g).connect(p).connect(to); s.start(t, Math.max(0, from + shift), length);
   }
 
   /* ---------- Удары, шаги, выстрелы. size: рост фигуры, у титанов ниже и дольше ---------- */
-  const heavy = size => clamp((size - 2) / 10);
+  const heavy = size => clamp((size - 2) / 10); let paved = false;
   const play = {
-    step(v, p, size) { const k = heavy(size); tone('sine', 78 - 34 * k, 34 - 8 * k, .28 + .4 * k, v * (.35 + .55 * k), p); burst('lowpass', 640 - 330 * k, 70, .8, .22 + .35 * k, v * (.3 + .3 * k), p); },
-    stomp(v, p, size) { play.step(v * 1.3, p, size + 3); burst('bandpass', 700, 220, .6, .8, v * .16, p, { at: .05 }); },
-    fall(v, p, size) { play.step(v * 1.5, p, size + 5); burst('lowpass', 900, 90, .5, 1.1, v * .4, p, { at: .03 }); },
-    punch(v, p, size) { const k = heavy(size); burst('lowpass', 900 - 300 * k, 90, 1, .2 + .15 * k, v * .7, p); tone('sine', 150 - 60 * k, 46, .22 + .15 * k, v * .5, p); },
-    clash(v, p) { const f = any(1900, 2500); [[1, .16], [1.52, .1], [2.31, .07], [3.17, .04]].forEach(([m, a]) => tone('triangle', f * m, f * m * .985, any(.18, .4), v * a * 1.9, p)); burst('highpass', 5200, 3800, .7, .06, v * .4, p); },
-    blade(v, p) { burst('bandpass', 1300, 4300, 1.6, .2, v * .65, p, { attack: .06 }); tone('triangle', 3100, 2950, .22, v * .035, p, { at: .1 }); },
-    wire(v, p) { burst('bandpass', 3600, 1100, 5, .32, v * .6, p, { attack: .02 }); },
-    shot(v, p) { burst('lowpass', 5200, 260, .7, .26, v * .75, p, { attack: .001 }); burst('lowpass', 500, 120, .7, .9, v * .14, p, { at: .07, attack: .05 }); },
-    hoof(v, p) { for (const at of [0, .1, .19]) burst('bandpass', any(700, 1000), 420, 2.4, .07, v * any(.45, .7), p, { at }); },
-    foot(v, p) { burst('bandpass', any(900, 1500), 500, 1, .06, v * .3, p); },
-    rail(v, p) { burst('bandpass', 380, 200, .8, .22, v * .35, p, { attack: .03 }); burst('bandpass', 1500, 1200, 3, .05, v * .16, p, { at: .13 }); },
-    /** Заставка: глухой удар и тихая открытая квинта. */
-    title() { tone('sine', 62, 36, 1.6, .5); burst('lowpass', 260, 50, .7, 1.2, .3); for (const [f, v, pan] of [[110, .07, 0], [164.8, .05, -.4], [220, .035, .4], [329.6, .016, 0]]) tone('triangle', f, f, 4.6, v, pan, { at: .1, attack: 1.1 }); },
+    step(v, p, size) { const k = heavy(size); if (k < .08) return play.foot(v, p); hit('thump', v * (.3 + .7 * k), p, { rate: .95 - .5 * k, cut: 1500 - 900 * k }); hit(paved ? 'debris' : 'grass', v * (.12 + .1 * k), p, { rate: .7 - .25 * k, cut: 2600, at: .02 }); },
+    stomp(v, p, size) { play.step(v * 1.2, p, size + 3); hit('debris', v * .5, p, { rate: .7, cut: 4000, at: .05 }); },
+    fall(v, p, size) { play.step(v * 1.3, p, size + 5); hit('debris', v * .7, p, { rate: .55, cut: 3000, at: .06 }); hit('debris', v * .35, p, { rate: .8, at: .3 }); },
+    punch(v, p, size) { const k = heavy(size); hit('punch', v * .8, p, { rate: 1 - .45 * k }); if (k > .1) hit('thump', v * .7 * k, p, { rate: .8 - .25 * k, cut: 1800 }); },
+    clash(v, p) { hit('clash', v * .95, p, { rate: 1.05 }); hit('cut', v * .3, p, { at: .03 }); },
+    blade(v, p) { hit('swish', v * .55, p); hit('cut', v * .5, p, { at: .07 }); },
+    wire(v, p) { hit('wire', v * .32, p, { rate: 1.15 }); },
+    shot(v, p) { hit('shot', v * .9, p); },
+    hoof(v, p) { hit('hoof', v * .5, p, { cut: paved ? 0 : 3200 }); },
+    foot(v, p) { hit(paved ? 'stone' : 'grass', v * .5, p); },
+    rail(v, p) { hit('rail', v * .22, p, { rate: .6, cut: 2400 }); hit('rail', v * .16, p, { rate: .66, cut: 2400, at: .14 }); },
+    /** Заставка: далёкий гулкий удар и гонг. */
+    title() { hit('thump', 1, 0, { rate: .4, cut: 700 }); hit('gong', .45, 0, { rate: .5, cut: 2600, at: .12 }); },
   };
 
-  /* ---------- Постоянный фон ---------- */
-  const layer = (type, f, q, rate, depth) => {
-    const s = ctx.createBufferSource(), b = ctx.createBiquadFilter(), sway = ctx.createGain(), lfo = ctx.createOscillator(), amount = ctx.createGain(), g = ctx.createGain(); s.buffer = noise; s.loop = true; b.type = type; b.frequency.value = f; b.Q.value = q;
-    sway.gain.value = 1 - depth; lfo.frequency.value = rate; amount.gain.value = depth; lfo.connect(amount).connect(sway.gain); g.gain.value = 0; s.connect(b).connect(sway).connect(g).connect(backdrop); s.start(0, any(0, 4)); lfo.start(); return g;
-  };
-  const layers = { wind: layer('bandpass', 420, .5, .11, .45), sea: layer('lowpass', 620, .4, .13, .6), town: layer('bandpass', 520, 1.1, .9, .22), cave: layer('lowpass', 170, 1.2, .06, .3), rumble: layer('lowpass', 85, 1.4, .7, .3) };
-  const LOUD = { wind: .1, sea: .17, town: .1, cave: .3, rumble: .85 };
-  /** Редкие звуки места: птицы, чайки, молоток, колокол, сверчки, капли. */
+  /* ---------- Постоянный фон: длинные петли, каждая загружается, когда впервые нужна ---------- */
+  const layers = {}, LOUD = { wind: .24, sea: .5, birds: .34, crickets: .17, town: .2, cave: .5, drips: .28, rumble: 1 };
+  for (const name of Object.keys(LOOPS)) { layers[name] = ctx.createGain(); layers[name].gain.value = 0; layers[name].connect(backdrop); }
+  const asked = {};
+  const need = name => asked[name] ??= fetched(ctx, name).then(b => { const s = ctx.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = EDGE; s.loopEnd = EDGE + LOOPS[name]; s.connect(layers[name]); s.start(0, EDGE + any(0, LOOPS[name] - 1)); }).catch(() => { delete asked[name]; });
+  /** Редкие звуки места. */
   const bits = {
-    bird(p) { const f = any(2300, 3900); for (let i = 0, n = 2 + Math.floor(any(0, 4)); i < n; i++) tone('sine', f * any(.9, 1.1), f * any(1.05, 1.35), .09, .022, p, { at: i * any(.11, .16), attack: .02, to: rare }); },
-    gull(p) { for (let i = 0; i < 3; i++) tone('sawtooth', any(1150, 1300), 760, .26, .012, p, { at: i * .34, attack: .05, to: rare }); },
-    hammer(p) { for (let i = 0, n = 3 + Math.floor(any(0, 3)); i < n; i++) { tone('triangle', 1450, 1420, .12, .014, p, { at: i * .42, to: rare }); burst('bandpass', 1900, 1200, 2, .05, .03, p, { at: i * .42, to: rare }); } },
-    bell(p) { for (const [m, a] of [[1, .03], [2.01, .015], [2.74, .011], [4.1, .005]]) tone('sine', 392 * m, 392 * m, 3.2, a, p, { to: rare }); },
-    cricket(p) { const f = any(3900, 4500); for (let i = 0; i < 9; i++) tone('sine', f, f, .035, .012, p, { at: i * .055 + Math.floor(i / 3) * .12, attack: .008, to: rare }); },
-    drip(p) { const f = any(900, 1500); tone('sine', f, f * 1.7, .09, .05, p, { to: rare }); tone('sine', f, f * 1.7, .09, .016, -p, { at: .24, to: rare }); },
+    gull(p) { hit('gull', 1, p, { to: rare }); }, gulls(p) { hit('gulls', .8, p, { to: rare }); }, horse(p) { hit('horse', .7, p, { to: rare }); },
+    hammer(p) { const only = Math.floor(any(0, 4)); for (let i = 0, n = 3 + Math.floor(any(0, 4)); i < n; i++) hit('hammer', any(.5, .9), p, { at: i * .46 + any(0, .05), only, to: rare }); },
+    bell(p) { for (let i = 0; i < 3; i++) hit('bell', .9 - i * .15, p, { rate: .42, at: i * 2.6, to: rare }); },
   };
-  return { ctx, out, effects, backdrop, layers, LOUD, play, bits };
+  /** Мостовая или трава под ногами и насколько гулко вокруг. */
+  const surround = (stone, cave) => { paved = stone; echo.gain.setTargetAtTime(cave ? .8 : stone ? .3 : .16, ctx.currentTime, .3); };
+  return { ctx, out, effects, backdrop, layers, LOUD, play, bits, need, ready, surround };
 }
 
+const CITY = ['city', 'trost', 'stohess', 'orvud', 'liberio', 'port', 'odiha'];
 /** Что слышно на карте. night: ночь или вечер, tramp: рядом идут титаны стен. */
 export function scape({ id, sea, mood, parent }, night, tramp) {
-  if (mood === 'cave') return { mix: { cave: 1, wind: .15 }, bits: { drip: 1.6 } };
-  const city = ['city', 'trost', 'stohess', 'orvud', 'liberio', 'port', 'odiha'].includes(id), mix = { wind: parent ? .55 : 1, sea: sea ? .8 : id === 'world' ? .4 : 0, town: city ? (night ? .35 : 1) : 0, rumble: tramp ? 1 : 0 };
-  return { mix, bits: night ? { cricket: 1.1 } : { bird: city ? 7 : 3.2, ...(sea && { gull: 8 }), ...(city && { hammer: 9, bell: 34 }) } };
+  if (mood === 'cave') return { mix: { cave: 1, drips: 1 }, bits: {} };
+  const city = CITY.includes(id), mix = { wind: city ? .5 : 1, sea: sea ? .8 : id === 'world' ? .4 : 0, birds: night ? 0 : city ? .5 : parent ? 1 : .5, crickets: night ? (city ? .5 : 1) : 0, town: city ? (night ? .3 : 1) : 0, rumble: tramp ? 1 : 0 };
+  return { mix, bits: night ? {} : { ...(sea && { gull: 9, gulls: 26 }), ...(city && { hammer: 14, bell: 45, horse: 24 }) } };
 }
 
 /* ---------- Громкость, выключатель и запуск ---------- */
@@ -78,7 +80,7 @@ export function setVolume(v) { volume = clamp(v); muted = !volume; save(); level
 export function setupSound(changed) {
   onchange = changed;
   const wake = () => {
-    if (!S) { const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return; try { S = buildSound(new Ctx()); } catch { return; } S.out.gain.value = 0; level(); }
+    if (!S) { const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return; try { S = buildSound(new Ctx()); S.ready.catch(() => {}); } catch { return; } S.out.gain.value = 0; level(); }
     if (S.ctx.state !== 'running' && !document.hidden) S.ctx.resume().then(onchange, () => {});
   };
   for (const e of ['pointerup', 'keydown']) addEventListener(e, wake, { capture: true });
@@ -93,17 +95,18 @@ export function cue(name, channel, n, near, pan, size = 2) {
   if (before === n || !live || !S || muted || near < .04) return;
   const now = S.ctx.currentTime; if (now - (spent[name] ?? -9) < GAP[name]) return; spent[name] = now; S.play[name](clamp(near) * any(.8, 1), clamp(pan, -1, 1) * .8, size);
 }
-export function titleSound() { if (S?.ctx.state === 'running' && !muted) S.play.title(); }
+export function titleSound() { if (S?.ctx.state !== 'running' || muted) return; const asked = performance.now(); S.ready.then(() => { if (performance.now() - asked < 1500) S.play.title(); }, () => {}); }   // при медленной загрузке лучше тишина, чем удар с опозданием
 export const forgetCues = () => heard.clear();
 /** Каждый кадр: плавно ведёт фон к нужному месту. active: идёт ли время, hush: приглушить под заставку. */
 export function hearPlace(map, night, tramp, fight, active, hush) {
   live = active && S?.ctx.state === 'running'; if (!S) return;
-  const key = [map.id, night, tramp, fight, active, hush].join(), t = S.ctx.currentTime;
+  const key = [map.id, night, tramp, fight, active, hush, muted].join(), t = S.ctx.currentTime;
   if (key !== place) {
     place = key; want = scape(map, night, tramp); due = {};
-    for (const [n, g] of Object.entries(S.layers)) g.gain.setTargetAtTime((want.mix[n] || 0) * S.LOUD[n] * (fight && n === 'town' ? .4 : 1), t, .9);
+    S.surround(CITY.includes(map.id), map.mood === 'cave');
+    for (const [n, g] of Object.entries(S.layers)) { if (want.mix[n] && !muted) S.need(n); g.gain.setTargetAtTime((want.mix[n] || 0) * S.LOUD[n] * (fight && (n === 'town' || n === 'birds') ? .4 : 1), t, .9); }
     S.backdrop.gain.setTargetAtTime((hush ? .15 : active ? 1 : .5) * 1.8, t, .4);
   }
   if (muted || S.ctx.state !== 'running') return;
-  for (const [n, every] of Object.entries(want.bits)) { due[n] ??= t + any(.2, 1) * every; if (t >= due[n]) { due[n] = t + any(.5, 1.6) * every; if (!hush && !(fight && n !== 'cricket' && n !== 'drip')) S.bits[n](any(-.8, .8)); } }
+  for (const [n, every] of Object.entries(want.bits)) { due[n] ??= t + any(.2, 1) * every; if (t >= due[n]) { due[n] = t + any(.5, 1.6) * every; if (!hush && !fight) S.bits[n](any(-.8, .8)); } }
 }
