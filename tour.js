@@ -26,6 +26,7 @@ function show() {
   $('tour-title').textContent = title; $('tour-text').textContent = text; $('tour-count').textContent = `${step + 1} из ${STEPS.length}`;
   $('tour-next').textContent = step === STEPS.length - 1 ? 'Понятно' : 'Дальше'; $('tour-next').focus({ preventScroll: true });
 }
+export function closeTour() { if (step >= 0) close(); }
 function close() { step = -1; marked?.classList.remove('tour-mark'); marked = null; $('tour').hidden = true; remember(); after(); }
 export function openTour(done = () => {}) { after = done; step = 0; $('tour').hidden = false; show(); }
 export function setupTour() {

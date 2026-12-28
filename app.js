@@ -7,7 +7,7 @@ import { FIGHT_BEAT, isFight, maskFoes, arenaOf, joinsFight, fightCast, stageFig
 import { closeInfo, closeNote, infoOpen, noteOpen, notesMode, openInfo, openNote, setupCards, tickNote } from './cards.js';
 import { createCinema } from './cinema.js';
 import { HERO, MAIN, code, copyLink, linkFor } from './links.js';
-import { openTour, setupTour, tourOpen, tourSeen } from './tour.js';
+import { closeTour, openTour, setupTour, tourOpen, tourSeen } from './tour.js';
 import { createRuins } from './ruins.js';
 import { lushMap, setGrass, sow } from './grass.js';
 import { cue, forgetCues, hearPlace, setMuted, setVolume, setupSound, soundState, switchOutput, testSound, titleSound } from './sound.js';
@@ -199,7 +199,7 @@ const mapFor = b => filter?.place && !MAPS[b.map].places[filter.place] ? b.map :
 function step(from, dir) { for (let k = from + dir; k >= 0 && k < END; k += dir) if (beatFits(beats[k])) return k; return -1; }
 function seek(x) { t = clamp(x, 0, END - .001); noted = -1; closeNote(); closeInfo(); refresh(); }
 function go(k) { seek(k); setAuto(true); if (compact.matches) $('app').classList.remove('open'); }
-function setPlaying(on) { playing = on; cinema.playing(on); if (on) closeInfo(); $('play').textContent = on ? 'Пауза' : 'Играть'; if (on && t >= END - .01) seek(Math.max(0, step(-1, 1))); }
+function setPlaying(on) { playing = on; cinema.playing(on); if (on) { closeInfo(); closeTour(); } $('play').textContent = on ? 'Пауза' : 'Играть'; if (on && t >= END - .01) seek(Math.max(0, step(-1, 1))); }
 function setAuto(on) { auto = on; $('auto').setAttribute('aria-pressed', on); if (on) { showMap(mapFor(beats[current])); goal = frameBeat(); } }
 function showMap(id) {
   if (shown?.id === id) return;
@@ -218,9 +218,13 @@ const held = () => noteOpen() || infoOpen() || tourOpen() || cinema.holds();
 
 /* ---------- Ссылки на момент ---------- */
 /** Копирует адрес и пишет это на кнопке; если браузер запретил буфер, показывает адрес текстом. */
+const restore = new WeakMap();
 async function share(button, name, paged) {
-  const url = linkFor(name, paged), was = button.textContent;
-  if (await copyLink(url)) { button.textContent = 'Ссылка скопирована'; setTimeout(() => { button.textContent = was; }, 1800); }
+  const url = linkFor(name, paged);
+  if (await copyLink(url)) {
+    const was = restore.get(button)?.was ?? button.textContent; clearTimeout(restore.get(button)?.timer);
+    button.textContent = 'Ссылка скопирована'; restore.set(button, { was, timer: setTimeout(() => { button.textContent = was; restore.delete(button); }, 1800) });
+  }
   else openInfo({ kind: 'Ссылка', title: 'Скопируй адрес', facts: [url], list: [], actions: [] });
 }
 function shareMoment() { const i = mainOf(beats[current]); share($('share'), code(i.id), !!i.battle); }
@@ -236,7 +240,7 @@ function openAddress(name, fresh) {
   if (filter) setFilter(null); if (fresh) t = arc ? arc.start : item.t0; else go(arc ? arc.start : item.t0);
   return true;
 }
-function missing() { openInfo({ kind: 'Ссылка', title: 'Этот момент пока скрыт', facts: [GUARD.guarded ? 'Он дальше той главы, которую ты выбрал в защите от спойлеров. Изменить это можно в настройках.' : 'Такого момента на карте нет.'], list: [], actions: [] }); }
+function missing() { window.LINKS.refused = location.hash.slice(1); openInfo({ kind: 'Ссылка', title: 'Этот момент пока скрыт', facts: [GUARD.guarded ? 'Он дальше той главы, которую ты выбрал в защите от спойлеров, или такого момента нет. Изменить главу можно в настройках.' : 'Такого момента на карте нет.'], list: [], actions: [] }); }
 /** Комментарий всплывает после того, как событие показано: у боя ближе к концу. */
 function offerNote() {
   const b = beats[current], i = mainOf(b);
@@ -260,7 +264,7 @@ function placeCard(key) {
 function whoCard(ids) {
   if (ids.length > 1) return openInfo({ kind: 'Отряд', title: crowd(ids), facts: ['Кто идёт этим маршрутом. Нажми на имя, чтобы узнать больше.'], listTitle: 'Участники', list: ids.map(id => ({ title: CAST[id].name, meta: SIDES[CAST[id].side][0], open: () => whoCard([id]) })), actions: [] });
   const [id] = ids, own = items.filter(i => i.who.includes(id)), last = own.filter(i => i.t0 <= t).sort((a, b) => a.t1 - b.t1).at(-1), { list, more } = past(own);
-  openInfo({ kind: SIDES[CAST[id].side][0], color: colorOf(id), title: CAST[id].name, facts: last ? ['Где сейчас: ' + (MAPS[last.map].parent ? MAPS[last.map].title + ', ' : '') + MAPS[last.map].places[last.places.at(-1)][2] + '.'] : [], listTitle: 'Что уже было', list, more, actions: [['Смотреть историю', () => tellStory(id)], ['Скопировать ссылку', b => share(b, HERO + id, MAIN.includes(id)), 'keep'], ['Показать весь путь', () => { if (filter?.who !== id) setFilter({ who: id, name: CAST[id].name }); }]] });
+  openInfo({ kind: SIDES[CAST[id].side][0], color: colorOf(id), title: CAST[id].name, facts: last ? ['Где сейчас: ' + (MAPS[last.map].parent ? MAPS[last.map].title + ', ' : '') + MAPS[last.map].places[last.places.at(-1)][2] + '.'] : [], listTitle: 'Что уже было', list, more, actions: [['Смотреть историю', () => tellStory(id)], ...(CAST[id].real ? [] : [['Скопировать ссылку', b => share(b, HERO + id, MAIN.includes(id)), 'keep']]), ['Показать весь путь', () => { if (filter?.who !== id) setFilter({ who: id, name: CAST[id].name }); }]] });
 }
 /** Что под указателем: ближайшая метка или фигурка в пределах нескольких пикселей. */
 function pick(px, py, spare) {
@@ -292,7 +296,7 @@ function setupPointer() {
 /* ---------- Кино и звук ---------- */
 const cinema = createCinema({
   guarded: GUARD.guarded, camera, controls, arcs, now: () => ({ arc: beats[current].arc, map: shown.id }), isPlaying: () => playing, play: on => setPlaying(on), cardSound: titleSound,
-  begin() { closeInfo(); closeNote(); setAuto(true); }, end() { hero = null; closeNote(); setAuto(true); }, focus: heroFocus, outro: () => hero && CAST[hero].name,
+  begin() { closeTour(); closeInfo(); closeNote(); setAuto(true); }, end() { hero = null; closeNote(); setAuto(true); }, focus: heroFocus, outro: () => hero && CAST[hero].name,
 });
 /** Показывает всю историю одного участника подряд: только его события и пути, камера идёт за ним. */
 function tellStory(id) {
@@ -401,6 +405,7 @@ function refresh() {
   markStory();
   if (filter) filterText();
   if (auto) { showMap(mapFor(b)); goal = frameBeat(); }
+  if (before >= 0) delete window.LINKS.refused;
 }
 function keepSeen(list, row) { if (!row || list.hidden) return; const y = row.offsetTop - list.offsetTop; if (y < list.scrollTop || y + row.offsetHeight > list.scrollTop + list.clientHeight) list.scrollTop = y - list.clientHeight / 2; }
 let storyRows = [];
