@@ -69,22 +69,23 @@ export function scape({ id, sea, mood, parent }, night, tramp) {
 }
 
 /* ---------- Громкость, выключатель и запуск ---------- */
-const KEY = 'aot-map-sound'; let S = null, volume = .6, muted = false, onchange = () => {}, live = false, place = '', want = null, due = {};
+const KEY = 'aot-map-sound'; let S = null, volume = .6, muted = false, onchange = () => {}, live = false, wake = () => {}, place = '', want = null, due = {};
 try { const v = JSON.parse(localStorage.getItem(KEY) || '{}'); if (v.volume >= 0 && v.volume <= 1) volume = v.volume; muted = !!v.muted; } catch { /* хранилище недоступно */ }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ volume, muted })); } catch { /* хранилище недоступно */ } };
 const level = () => { if (S) S.out.gain.setTargetAtTime(muted ? 0 : volume * volume * 1.6, S.ctx.currentTime, .06); };
 export const soundState = () => ({ muted: muted || !volume, volume, ready: S?.ctx.state === 'running' });
-export function setMuted(on) { muted = on; if (!on && !volume) volume = .6; save(); level(); onchange(); }
-export function setVolume(v) { volume = clamp(v); muted = !volume; save(); level(); onchange(); }
+export function setMuted(on) { muted = on; if (!on && !volume) volume = .6; save(); level(); wake(); onchange(); }
+export function setVolume(v) { volume = clamp(v); muted = !volume; save(); level(); wake(); onchange(); }
 /** Браузер разрешает звук только после первого нажатия, поэтому ждём его. */
 export function setupSound(changed) {
   onchange = changed;
-  const wake = () => {
+  wake = () => {
+    if (muted) return;                                        // выключенный звук не загружаем
     if (!S) { const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return; try { S = buildSound(new Ctx()); S.ready.catch(() => {}); } catch { return; } S.out.gain.value = 0; level(); }
     if (S.ctx.state !== 'running' && !document.hidden) S.ctx.resume().then(onchange, () => {});
   };
-  for (const e of ['pointerup', 'keydown']) addEventListener(e, wake, { capture: true });
-  document.addEventListener('visibilitychange', () => { if (S) document.hidden ? S.ctx.suspend() : S.ctx.resume().catch(() => {}); });
+  for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, () => S?.ctx.state === 'running' || wake(), { capture: true });   // Safari на iPhone засчитывает не каждое из этих нажатий
+  document.addEventListener('visibilitychange', () => { if (S) document.hidden ? S.ctx.suspend() : wake(); });
 }
 
 const heard = new Map(), spent = {};

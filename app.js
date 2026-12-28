@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { squad, standing, walk, wearMasks } from './figures.js';
-import { scenery, groundMaterial, lights, daylight, moodOf } from './scenery.js';
+import { scenery, groundMaterial, lights, daylight, moodOf, setShadow } from './scenery.js';
 import { FIGHT_BEAT, isFight, maskFoes, arenaOf, joinsFight, fightCast, stageFight, playFight, effects } from './fight.js';
 import { closeInfo, closeNote, infoOpen, noteOpen, notesMode, openInfo, openNote, setupCards, tickNote } from './cards.js';
 import { createCinema } from './cinema.js';
@@ -71,16 +71,21 @@ const END = beats.length;
 /* ---------- Сцены трёх карт ---------- */
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
-catch { $('fail').textContent = 'Браузер не смог включить 3D (WebGL). Попробуй Chrome или другой компьютер.'; throw new Error('WebGL недоступен'); }
+catch { $('fail').textContent = 'Браузер не смог включить 3D (WebGL). Попробуй обновить браузер или открыть карту на другом устройстве.'; throw new Error('WebGL недоступен'); }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.02;
 renderer.shadowMap.enabled = true;
-if (matchMedia('(pointer: coarse), (max-width: 700px)').matches) setGrass(.5);
+/** Телефон в любом положении: боковая панель открывается кнопкой. Те же размеры, что в style.css. */
+const compact = matchMedia('(max-width: 820px), (max-height: 500px)'), TOUCH = matchMedia('(pointer: coarse)').matches;
+if (TOUCH || compact.matches) setGrass(.5);
+if (TOUCH && Math.min(screen.width, screen.height) < 600) setShadow(1024);
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 $('view').prepend(renderer.domElement);
 const camera = new THREE.PerspectiveCamera(38, 1, .5, 900);
 const controls = new OrbitControls(camera, renderer.domElement);
-Object.assign(controls, { enableDamping: true, dampingFactor: .08, minDistance: 14, maxDistance: 420, maxPolarAngle: 1.4, zoomToCursor: true });
+Object.assign(controls, { enableDamping: true, dampingFactor: .08, minDistance: 14, maxDistance: 420, maxPolarAngle: 1.4, zoomToCursor: true, screenSpacePanning: false });
+// Как в обычных картах: один палец двигает, два приближают и поворачивают
+controls.touches = { ONE: THREE.TOUCH.PAN, TWO: THREE.TOUCH.DOLLY_ROTATE };
 /** Метка места: тонкая ножка, гранёный кристалл и кольцо на земле. */
 function pinGeometry() { return mergeGeometries([new THREE.CylinderGeometry(.05, .05, 1.9, 6).translate(0, .95, 0), new THREE.OctahedronGeometry(.62).scale(1, 1.45, 1).translate(0, 2.6, 0), new THREE.TorusGeometry(.62, .06, 6, 28).rotateX(Math.PI / 2).translate(0, .12, 0)].map(g => { const f = g.index ? g.toNonIndexed() : g; f.deleteAttribute('uv'); return f; })); }
 const box = new THREE.BoxGeometry(1, 1, 1), pinShape = pinGeometry(), ballShape = new THREE.SphereGeometry(1, 14, 10);
@@ -191,12 +196,12 @@ const mapFor = b => filter?.place && !MAPS[b.map].places[filter.place] ? b.map :
 
 function step(from, dir) { for (let k = from + dir; k >= 0 && k < END; k += dir) if (beatFits(beats[k])) return k; return -1; }
 function seek(x) { t = clamp(x, 0, END - .001); noted = -1; closeNote(); closeInfo(); refresh(); }
-function go(k) { seek(k); setAuto(true); if (innerWidth <= 820) $('app').classList.remove('open'); }
+function go(k) { seek(k); setAuto(true); if (compact.matches) $('app').classList.remove('open'); }
 function setPlaying(on) { playing = on; cinema.playing(on); if (on) closeInfo(); $('play').textContent = on ? 'Пауза' : 'Играть'; if (on && t >= END - .01) seek(Math.max(0, step(-1, 1))); }
 function setAuto(on) { auto = on; $('auto').setAttribute('aria-pressed', on); if (on) { showMap(mapFor(beats[current])); goal = frameBeat(); } }
 function showMap(id) {
   if (shown?.id === id) return;
-  shown = mapOf(id);
+  shown = mapOf(id); renderer.shadowMap.needsUpdate = true;
   document.querySelectorAll('.lb').forEach(l => { l.style.visibility = 'hidden'; });
   for (const b of $('maps').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.id === id);
   $('close').value = MAPS[id].parent ? id : ''; $('close').classList.toggle('on', !!MAPS[id].parent);
@@ -245,12 +250,17 @@ function pick(px, py, spare) {
   for (const r of movers) { const q = r.token.position; test(q.x, q.y, q.z, r.top, { hot: r, label: r.label, open: () => whoCard(filter?.who ? [filter.who] : r.item.who) }); }
   return best;
 }
+/** Подпись под пальцем. На сенсорном экране подписи пропускают касания к карте, иначе с них нельзя было бы начать жест. */
+function labelAt(x, y) {
+  for (const e of document.querySelectorAll('.lb.place, .lb.mover')) { if (e.style.visibility === 'hidden') continue; const r = e.getBoundingClientRect(); if (x > r.left - 4 && x < r.right + 4 && y > r.top - 8 && y < r.bottom + 8) return e; }
+  return null;
+}
 function setupPointer() {
   const canvas = renderer.domElement, at = e => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }; let down = null, hotLabel = null;
   const hover = hit => { hotLabel?.classList.remove('hot'); hotLabel = hit?.label || null; hotLabel?.classList.add('hot'); hovered = hit?.hot || null; canvas.classList.toggle('hand', !!hit); };
   // Слушаем раньше OrbitControls: простое нажатие не должно выключать автокамеру
   canvas.addEventListener('pointerdown', e => { down = e.isPrimary ? { x: e.clientX, y: e.clientY, auto } : null; }, true);
-  canvas.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) { down = null; return; } const wasAuto = down.auto; down = null; if (cinema.isOn()) return setPlaying(!playing); if (wasAuto) setAuto(true); const hit = pick(...at(e), e.pointerType === 'mouse' ? 14 : 24); if (hit) hit.open(); else closeInfo(); });
+  canvas.addEventListener('pointerup', e => { if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > (e.pointerType === 'mouse' ? 6 : 12)) { down = null; return; } const wasAuto = down.auto; down = null; if (cinema.isOn()) return setPlaying(!playing); if (wasAuto) setAuto(true); const label = e.pointerType !== 'mouse' && labelAt(e.clientX, e.clientY); if (label) return label.click(); const hit = pick(...at(e), e.pointerType === 'mouse' ? 14 : 24); if (hit) hit.open(); else closeInfo(); });
   canvas.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && !e.buttons && !cinema.isOn()) hover(pick(...at(e), 14)); });
   canvas.addEventListener('pointerleave', () => hover(null));
 }
@@ -547,10 +557,21 @@ let closeUp = false, wind = 0, last = performance.now(), still = matchMedia('(pr
 let pace = .016, slow = 0, lighter = 0, odd = false;
 function ease60(dt) {
   if (lighter === 2) { odd = !odd; renderer.shadowMap.needsUpdate = odd; }
-  pace += (dt - pace) * .05; slow = pace > .034 ? slow + 1 : 0;
+  pace += (dt - pace) * .05; slow = pace > .037 ? slow + 1 : 0;
   if (slow < 90 || lighter === 2) return;
   slow = 0; pace = .016; lighter++; setGrass(lighter === 1 ? .5 : .25);
   if (lighter === 1) { renderer.setPixelRatio(Math.min(devicePixelRatio, 1)); resize(); } else renderer.shadowMap.autoUpdate = false;
+}
+/** Не даёт увести камеру за край карты. */
+function keepOnMap() {
+  const g = controls.target, H = shown.half, dx = clamp(g.x, -H, H) - g.x, dz = clamp(g.z, -H, H) - g.z;
+  if (dx || dz) { g.x += dx; g.z += dz; camera.position.x += dx; camera.position.z += dz; }
+}
+/** Телефон может отобрать видеокарту у вкладки в фоне. Three.js восстанавливает сцену сам, а если не вышло, предлагаем открыть карту заново. */
+function watchContext() {
+  const canvas = renderer.domElement, box = $('fail'); let timer = 0;
+  canvas.addEventListener('webglcontextlost', () => { box.textContent = 'Возвращаю картинку…'; box.hidden = false; timer = setTimeout(() => { const b = el('button', '', 'Открыть карту заново'); b.onclick = () => location.reload(); box.replaceChildren('Браузер выключил 3D, чтобы освободить память.', b); }, 4000); });
+  canvas.addEventListener('webglcontextrestored', () => { clearTimeout(timer); box.hidden = true; renderer.shadowMap.needsUpdate = true; });
 }
 function frame(now, snap) {
   const dt = Math.min(.1, (now - last) / 1000); last = now;
@@ -567,7 +588,7 @@ function frame(now, snap) {
   if (goal && (snap || still)) jump(goal);
   if (cinema.isOn() && !still && !snap) { cinema.move(dt, goal); goal = null; }
   if (goal) { const k = 1 - Math.exp(-dt * 2.4); controls.target.lerp(goal.target, k); camera.position.lerp(goal.eye, k); if (camera.position.distanceTo(goal.eye) < .2) goal = null; }
-  controls.update();
+  controls.update(); keepOnMap();
   const c = camera.position, floor = shown.ground(clamp(c.x, -shown.half, shown.half), clamp(c.z, -shown.half, shown.half)) + 3; if (c.y < floor) c.y = floor;
   if (!still && !wait) wind += dt;
   const mood = shown.mood || moodOf(String(year(beats[current]))); $('view').classList.toggle('night', mood === 'night' || mood === 'dusk');
@@ -592,8 +613,8 @@ function start(saved) {
   new ResizeObserver(resize).observe($('view'));
   document.fonts?.ready.then(() => document.querySelectorAll('.lb').forEach(e => { e.w = 0; }));
   addEventListener('hashchange', () => { const a = byHash(); if (a) go(a.start); });
-  $('fail').remove();
-  window.mapDebug = { quiet(x) { t = x; refresh(); drawRoutes(); drawStage(); }, get stage() { return stage; }, get info() { return renderer.info.render; }, get movers() { return movers; },  cinema, camera, controls, beats, items, arcs, go, setFilter, setPlaying, showMap, frame, still(x) { setPlaying(false); seek(x); setAuto(true); frame(performance.now(), true); } };
+  $('fail').hidden = true; watchContext();
+  window.mapDebug = { quiet(x) { t = x; refresh(); drawRoutes(); drawStage(); }, get stage() { return stage; }, renderer, get info() { return renderer.info.render; }, get movers() { return movers; },  cinema, camera, controls, beats, items, arcs, go, setFilter, setPlaying, showMap, frame, still(x) { setPlaying(false); seek(x); setAuto(true); frame(performance.now(), true); } };
   if (!window.NO_LOOP) renderer.setAnimationLoop(now => { ease60(Math.min(.1, (now - last) / 1000)); frame(now); });
 }
 const hot = window.claude?.hot;

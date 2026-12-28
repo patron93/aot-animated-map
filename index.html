@@ -5,9 +5,23 @@
 <title>Карта мира «Атаки титанов»</title>
 <meta name="claude:search" content="Неофициальная интерактивная 3D-карта мира «Атаки титанов» (Attack on Titan, Shingeki no Kyojin). Хронология по аркам манги: места, битвы и перемещения персонажей поверх рельефа: мир, остров Парадиз со стенами и крупные карты битв (Шиганшина, Трост, Либерио, Стохес, Утгард, Орвуд, форт Слава, порт, форт Сальта, лес 57-й вылазки, пещера Рейссов, Одиха). Можно проиграть историю, перемотать, выбрать арку, героя или место. По идее похожа на LOTR Project map. Fan timeline map.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=PT+Sans:wght@400;700&display=swap">
 <link rel="stylesheet" href="style.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/controls/OrbitControls.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/utils/BufferGeometryUtils.js" crossorigin>
+<link rel="modulepreload" href="app.js">
+<link rel="modulepreload" href="figures.js">
+<link rel="modulepreload" href="fight.js">
+<link rel="modulepreload" href="scenery.js">
+<link rel="modulepreload" href="grass.js">
+<link rel="modulepreload" href="cards.js">
+<link rel="modulepreload" href="sound.js">
+<link rel="modulepreload" href="audio/index.js">
+<link rel="modulepreload" href="cinema.js">
+<link rel="modulepreload" href="ruins.js">
 </head>
 <body>
 <div id="app">
@@ -58,6 +72,7 @@
     <button id="gear" aria-expanded="false" aria-controls="settings" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg><span>Настройки</span></button>
     <button id="sheet">Меню</button>
     <div id="settings" hidden>
+      <p id="touch-help">Один палец двигает карту, два приближают и поворачивают. Нажми на подпись или фигурку, чтобы открыть карточку.</p>
       <label for="volume">Громкость</label>
       <input id="volume" type="range" min="0" max="1" step="0.05">
       <label for="guard-now">Защита от спойлеров</label>
