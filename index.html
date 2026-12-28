@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Карта мира «Атаки титанов»</title>
+<meta name="claude:search" content="Неофициальная интерактивная 3D-карта мира «Атаки титанов» (Attack on Titan, Shingeki no Kyojin). Хронология по аркам манги: места, битвы и перемещения персонажей поверх рельефа: мир, остров Парадиз со стенами и крупные карты битв (Шиганшина, Трост, Либерио, Стохес, Утгард, Орвуд, форт Слава, порт, форт Сальта, лес 57-й вылазки, пещера Рейссов, Одиха). Можно проиграть историю, перемотать, выбрать арку, героя или место. По идее похожа на LOTR Project map. Fan timeline map.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=PT+Sans:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="app">
+  <main id="view">
+    <div id="labels"></div>
+    <header><h1>Карта мира «Атаки титанов»</h1><p id="clock"></p></header>
+    <nav id="maps" aria-label="Карта"></nav>
+    <section id="caption" aria-live="polite"><p id="kind"></p><h2 id="name"></h2><p id="text"></p><div id="who"></div><p id="source"></p><button id="note-open" hidden>Комментарий</button></section>
+    <button id="note" hidden title="Закрыть и продолжить"><span id="note-title">Комментарий</span><span id="note-text"></span><span id="note-foot">Нажми, чтобы продолжить</span><i id="note-left"></i></button>
+    <section id="info" aria-label="Карточка" hidden><button id="info-close" aria-label="Закрыть карточку">×</button><div id="info-body"></div></section>
+    <div id="cine" hidden>
+      <div id="cine-black"></div><i id="cine-top"></i><i id="cine-bottom"></i>
+      <div id="cine-card"><p id="card-small"></p><h2 id="card-big"></h2><p id="card-foot"></p></div>
+      <div id="cine-keys"><button id="cine-play">Пауза</button><button id="cine-sound" class="sound"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="loud" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="quiet" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button><button id="cine-exit">Выйти из кино</button></div>
+    </div>
+    <div id="fail">Загружаю карту…</div>
+  </main>
+  <aside>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-arcs" aria-selected="true">Арки</button>
+      <button role="tab" id="tab-story" aria-selected="false">События</button>
+      <button role="tab" id="tab-cast" aria-selected="false">Герои</button>
+    </div>
+    <div id="filter" hidden><span></span><button id="clear">Показать всех</button></div>
+    <ul class="list" id="arcs"></ul>
+    <ol class="list" id="story" hidden></ol>
+    <div class="list" id="cast" hidden><input id="find" type="search" placeholder="Найти героя" aria-label="Найти героя"><ul id="people"></ul></div>
+    <div class="note">
+      <p><i class="solid"></i>путь известен, линия проведена приблизительно</p>
+      <p><i class="dots"></i>часть пути предположительная</p>
+      <p>Фигурки условные: рост увеличен, титанов отличают размер, цвет и подпись. Движения в бою общие для всех битв и не повторяют сцены манги или аниме.</p>
+      <details><summary>Насколько это точно</summary><p>Известны стороны света районов и расстояния между стенами. Места со знаком ≈ поставлены приблизительно: манга не даёт их координат. На крупных картах порядок событий взят из источников, а точки внутри районов, застройка, поля и леса условные. Комментарии к событиям написаны для этой карты своими словами и не сверены с каждой главой. Безымянные противники без подписи добавлены в бой для наглядности. Очертания суши нарисованы для этой карты. Хронология сверена с фанатской вики, а не с самой мангой. Неофициальная карта; «Атака титанов» принадлежит Хадзимэ Исаяме и издателям.</p></details>
+    </div>
+  </aside>
+  <div id="bar">
+    <button id="play">Пауза</button>
+    <button id="prev" aria-label="Предыдущий шаг" title="Предыдущий шаг">◀</button>
+    <button id="next" aria-label="Следующий шаг" title="Следующий шаг">▶</button>
+    <div id="track"><div id="ticks"></div><input id="seek" type="range" min="0" step="0.01" aria-label="Время истории"></div>
+    <select id="speed" aria-label="Скорость"><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    <button id="auto" aria-pressed="true" title="Камера сама показывает события">Автокамера</button>
+    <div id="tools">
+      <button id="sound" class="sound"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="loud" d="M15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="quiet" d="M16 9.5l5 5M21 9.5l-5 5"/></svg></button>
+      <button id="cinema" title="Кино: без панелей, с облётом камеры"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M10 10v5l4.500-2.500z" fill="currentColor"/></svg><span>Кино</span></button>
+    </div>
+    <button id="gear" aria-expanded="false" aria-controls="settings" aria-label="Настройки" title="Настройки"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg><span>Настройки</span></button>
+    <button id="sheet">Меню</button>
+    <div id="settings" hidden>
+      <label for="volume">Громкость</label>
+      <input id="volume" type="range" min="0" max="1" step="0.05">
+      <label for="notes-mode">Комментарии при проигрывании</label>
+      <select id="notes-mode"><option value="all">Ко всем событиям</option><option value="battles">Только к битвам</option><option value="off">Выключены</option></select>
+      <p>Пока комментарий на экране, карта стоит на паузе. Он закрывается сам или по нажатию. В режиме «Кино» эта настройка тоже действует.</p>
+    </div>
+  </div>
+</div>
+<script src="story.js"></script>
+<script src="cast.js"></script>
+<script src="notes.js"></script>
+<script src="maps.js"></script>
+<script src="districts.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
