@@ -21,6 +21,9 @@
 <link rel="modulepreload" href="grass.js">
 <link rel="modulepreload" href="cards.js">
 <link rel="modulepreload" href="sound.js">
+<link rel="modulepreload" href="music.js">
+<link rel="modulepreload" href="life.js">
+<link rel="modulepreload" href="weather.js">
 <link rel="modulepreload" href="audio/index.js">
 <link rel="modulepreload" href="cinema.js">
 <link rel="modulepreload" href="links.js">
@@ -60,7 +63,7 @@
       <p><i class="solid"></i><span data-t="solid">путь известен, линия проведена приблизительно</span></p>
       <p><i class="dots"></i><span data-t="dots">часть пути предположительная</span></p>
       <p data-t="figures">Фигурки условные: рост увеличен, титанов отличают размер, цвет и подпись. У каждой стороны свои приёмы в бою, но они общие для всех битв и не повторяют сцены манги или аниме. Что именно разрушено, показано условно.</p>
-      <details><summary data-t="accuracy">Насколько это точно</summary><p data-t="accuracyText">Известны стороны света районов и расстояния между стенами. Места со знаком ≈ поставлены приблизительно: манга не даёт их координат. На крупных картах порядок событий взят из источников, а точки внутри районов, застройка, поля и леса условные. Комментарии к событиям написаны для этой карты своими словами и не сверены с каждой главой. Безымянные противники без подписи добавлены в бой для наглядности. Очертания суши нарисованы для этой карты. Хронология сверена с фанатской вики, а не с самой мангой.</p><p data-t="credits">Звуки: живые записи под свободными лицензиями. Гул города: <a href="https://freesound.org/s/394702/" target="_blank" rel="noopener">hannagreen</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), галоп: <a href="https://freesound.org/s/403026/" target="_blank" rel="noopener">Alan McKinney</a> (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>), обрезаны и обработаны. Остальные записи под CC0.</p></details>
+      <details><summary data-t="accuracy">Насколько это точно</summary><p data-t="accuracyText">Известны стороны света районов и расстояния между стенами. Места со знаком ≈ поставлены приблизительно: манга не даёт их координат. На крупных картах порядок событий взят из источников, а точки внутри районов, застройка, поля и леса условные. Комментарии к событиям написаны для этой карты своими словами и не сверены с каждой главой. Безымянные противники без подписи добавлены в бой для наглядности. Очертания суши нарисованы для этой карты. Хронология сверена с фанатской вики, а не с самой мангой.</p><p data-t="credits">Звуки: живые записи под свободными лицензиями. Гул города: <a href="https://freesound.org/s/394702/" target="_blank" rel="noopener">hannagreen</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>), галоп: <a href="https://freesound.org/s/403026/" target="_blank" rel="noopener">Alan McKinney</a> (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>), обрезаны и обработаны. Остальные записи под CC0. Музыка написана для этой карты и собрана из записей инструментов <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noopener">VSCO 2 CE</a> (CC0).</p></details>
     </div>
   </aside>
   <div id="bar">
@@ -79,8 +82,12 @@
     <button id="sheet" data-t="menu">Меню</button>
     <div id="settings" hidden>
       <p id="touch-help" data-t="touchHelp">Один палец двигает карту, два приближают и поворачивают. Нажми на подпись или фигурку, чтобы открыть карточку.</p>
-      <label for="volume" data-t="volume">Громкость</label>
+      <label for="volume" data-t="volume">Громкость звуков</label>
       <input id="volume" type="range" min="0" max="1" step="0.05">
+      <label for="music" data-t="music">Музыка</label>
+      <input id="music" type="range" min="0" max="1" step="0.05">
+      <button id="music-on"></button>
+      <label class="check"><input id="life" type="checkbox"> <span data-t="life">Погода, жители и животные</span></label>
       <button id="tour-open" data-t="tourOpen">Показать подсказки</button>
       <button id="sound-test" data-t="soundTest">Проверить звук</button><p id="sound-state" aria-live="polite"></p><button id="sound-other" data-t="soundOther" hidden>Не слышу</button>
       <label for="guard-now" data-t="guardLabel">Защита от спойлеров</label>

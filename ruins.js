@@ -61,6 +61,15 @@ export function createRuins({ id: map, scene, box, pieces, places, boulder, grou
     const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, p.look === 'rock' ? 1 : 0), new THREE.MeshStandardMaterial(p.look === 'rock' ? { color: '#8d877b', flatShading: true, roughness: .95 } : { color: '#bfe3e6', flatShading: true, roughness: .25, metalness: .1, transparent: true, opacity: .88 }));
     m.castShadow = true; m.visible = false; m.position.set(p.at[0], ground(p.at[0], p.at[1]) + 3, p.at[1]); m.userData.size = p.look === 'rock' ? [4, 3.8, 3.4] : [5.4, 5.6, 3.6]; m.rotation.y = .4; scene.add(m); return { ...p, m };
   });
+  // Следы, которые остаются: копоть на земле навсегда и дым над развалинами ещё несколько шагов
+  const marks = rules.filter(r => r.at !== '*' && r.kind !== 'wall').map(r => {
+    const m = new THREE.Mesh(new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, uniforms: { uAlpha: { value: 0 } },
+      vertexShader: 'varying vec2 vU; void main(){ vU=position.xz; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: 'uniform float uAlpha; varying vec2 vU; void main(){ float d=length(vU), n=sin(vU.x*19.)*sin(vU.y*23.)*.12; gl_FragColor=vec4(.09,.07,.06,uAlpha*smoothstep(1.,.25,d+n)); }' }));
+    const R = r.r * .75, p = m.geometry.attributes.position, y = ground(r.x, r.z);
+    for (let i = 0; i < p.count; i++) p.setY(i, (ground(r.x + p.getX(i) * R, r.z + p.getZ(i) * R) - y) / R);   // ложится по рельефу
+    m.scale.setScalar(R); m.position.set(r.x, y + .18, r.z); m.visible = false; scene.add(m); return { ...r, m };
+  });
   const rest = boulder?.position.clone(), carry = boulder && find('boulder-carried'), gate = boulder && places['t-south-gate'];
 
   /** На сколько разрушено (0…1) и сколько секунд прошло с удара. */
@@ -84,7 +93,14 @@ export function createRuins({ id: map, scene, box, pieces, places, boulder, grou
     }
   }
   /** Каждый кадр. len: длина текущего шага в секундах, route(item): где сейчас несут валун. */
-  function draw(t, len, fx, route) {
+  function draw(t, len, fx, route, clock = 0) {
+    for (const r of marks) {
+      r.m.visible = t >= r.t0 + 1; r.m.material.uniforms.uAlpha.value = t >= r.heal ? .3 : .62;
+      if (t >= r.t0 + 1 && t < Math.min(r.heal, r.t0 + 14)) for (let c = 0; c < 3; c++) {
+        const x = r.x + (rand(r.no, c + 70) - .5) * r.r, z = r.z + (rand(r.no, c + 80) - .5) * r.r, y = ground(x, z);
+        for (let i = 0; i < 18; i++) { const k = (clock * .05 + i / 18 + c * .31) % 1; fx.dust(x + k * k * 4 + Math.sin(i * 2.4) * k, y + 1 + k * 9, z - k * k * 1.5 + Math.cos(i * 1.7) * k, 1.4 + k * 2.4, .24 * (1 - k) * Math.min(1, k * 7), 'smoke'); }
+      }
+    }
     let any = 0, moved = false, active = 0; const live = [];
     broken.forEach((p, a) => { const [k, since] = state(p, t, len); if (k) any++; if (k !== p.k) { p.k = k; pose(p, a, k); moved = true; } if (since < 3.4) live.push([p, since]); });
     if (chunks) { chunks.visible = any > 0; if (moved) chunks.instanceMatrix.needsUpdate = true; }
@@ -99,5 +115,6 @@ export function createRuins({ id: map, scene, box, pieces, places, boulder, grou
     if (boulder && carry) { const at = t >= carry.t0 && t < carry.t1 && route(carry); if (at) boulder.position.set(at.x, at.y + 6.2, at.z); else if (t >= carry.t1) boulder.position.set(gate[0], 3.2, gate[1]); else boulder.position.copy(rest); boulder.scale.setScalar(t >= carry.t1 ? 1.25 : 1); }
     return active;
   }
-  return { draw, count: broken.length };
+  const gone = (x, z) => broken.some(p => p.k > .2 && p.kind === 'house' && Math.hypot(p.x - x, p.z - z) < p.size * 3);
+  return { draw, gone, count: broken.length };
 }

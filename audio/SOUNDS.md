@@ -31,6 +31,10 @@
 
 Файлы взяты из открытых копий на GitHub: [omarchy-ambient](https://github.com/funcoder/omarchy-ambient), [rediom-ambient](https://github.com/72F-Studio/rediom-ambient), [brown-noise-library](https://github.com/RinvalAi/brown-noise-library), [mod-sounds](https://github.com/antummt/mod-sounds), [free-sfx-library](https://github.com/Robj1925/free-sfx-library). Лицензии записаны там же.
 
+## Музыка
+
+`music-calm.mp3` и `music-battle.mp3` написаны для этой карты (ноты в `tools/music.py`), мелодии ни откуда не взяты. Звучат записи инструментов [VSCO 2 Community Edition](https://github.com/sgossner/VSCO-2-CE), автор Sam Gossner, **CC0**; взяты из npm-пакетов `@minicut/music-samples-1` и `-2`. Пересобрать: `python3 tools/music.py <распакованные пакеты>/package`.
+
 ## Что искусственное
 
 Отзвук пространства считает браузер. Шаги, падения и удары титанов сделаны из обычных ударов и осыпающихся камней, замедленных под рост фигуры: настоящих записей таких шагов не бывает. Свист троса УПМ собран из взмахов.

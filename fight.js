@@ -262,7 +262,7 @@ export function effects() {
   const line = (x, y, z, x2, y2, z2, a, hot) => { if (l >= L) return; const c = hot ? [1, .85, .45] : [.93, .97, 1]; Q.position.setXYZ(l * 2, x, y, z); Q.position.setXYZ(l * 2 + 1, x2, y2, z2); Q.color.setXYZW(l * 2, ...c, a); Q.color.setXYZW(l * 2 + 1, ...c, a * (hot ? .2 : .55)); l++; };
   return {
     group, line,
-    dust: (x, y, z, size, a, steam) => dot(x, y, z, size * 1.6, ...(steam ? [.95, .95, .94] : [.78, .7, .57]), Math.min(.7, a)),
+    dust: (x, y, z, size, a, steam) => dot(x, y, z, size * 1.6, ...(steam === 'smoke' ? [.3, .28, .27] : steam ? [.95, .95, .94] : [.78, .7, .57]), Math.min(.7, a)),
     /** Вспышка и разлетающиеся искры. k убывает от 1 до 0. */
     spark(x, y, z, size, k, seed) { dot(x, y, z, size * (1.6 - k * .5), 1.3, 1.1, .7, k * .75); const far = size * (1.5 - k) * 1.5; for (let i = 0; i < 7; i++) { const a = i * .9 + Math.floor(seed), up = Math.sin(i * 2.3 + seed) * .8; dot(x + Math.sin(a) * far, y + up * far, z + Math.cos(a) * far, size * .32, 1.4, .95, .4, k); } },
     /** Белая дуга взмаха. */

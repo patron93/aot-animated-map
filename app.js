@@ -6,6 +6,9 @@ import { scenery, groundMaterial, lights, daylight, moodOf, setShadow } from './
 import { FIGHT_BEAT, isFight, maskFoes, arenaOf, joinsFight, fightCast, stageFight, playFight, effects } from './fight.js';
 import { closeInfo, closeNote, infoOpen, noteOpen, notesMode, openInfo, openNote, setupCards, tickNote } from './cards.js';
 import { createCinema } from './cinema.js';
+import { musicState, scoreFor, setMusic, setMusicOn, setupMusic, hushMusic } from './music.js';
+import { createLife } from './life.js';
+import { createWeather, weatherOf } from './weather.js';
 import { HERO, MAIN, code, copyLink, linkFor } from './links.js';
 import { closeTour, openTour, setupTour, tourOpen, tourSeen } from './tour.js';
 import { createRuins } from './ruins.js';
@@ -131,6 +134,7 @@ function buildMap(id) {
   kit.smoke();
 
   const M = { ...C, id, scene, light, ruins: createRuins({ ...kit, id, places: C.places }, find, a => arcs.find(x => x.id === a)?.start ?? Infinity), grass: C.parent ? sow(scene, H, n, colors, heights, lush) : () => {}, places: {}, routes: new Map(), labels: [] };
+  M.life = createLife({ ...C, id, scene, ground: C.ground, pieces: kit.pieces }, TOUCH || compact.matches ? .5 : 1);
   const size = C.parent ? 1 : 1.15;
   for (const [key, [x, z, name, o = {}]] of Object.entries(C.places)) {
     if (open && !open.has(id + '/' + key)) continue;
@@ -333,9 +337,11 @@ async function checkSound() {
   $('sound-other').hidden = !r.heard;
 }
 function setupSoundPanel() {
-  const show = () => { const { muted, volume } = soundState(), text = muted ? T.soundOn : T.soundOff; for (const b of document.querySelectorAll('.sound')) { b.classList.toggle('off', muted); b.title = text; b.setAttribute('aria-label', text); } $('volume').value = muted ? 0 : volume;
+  const show = () => { const { muted, volume } = soundState(); hushMusic(muted && volume > 0); const text = muted ? T.soundOn : T.soundOff; for (const b of document.querySelectorAll('.sound')) { b.classList.toggle('off', muted); b.title = text; b.setAttribute('aria-label', text); } $('volume').value = muted ? 0 : volume;
     const { status } = soundState(); $('sound-state').textContent = T.sound[status]; $('sound-hint').hidden = !['tap', 'loading', 'failed'].includes(status); $('sound-hint').textContent = T.sound[status]; };
   $('sound-hint').onclick = $('sound-test').onclick = checkSound; $('sound-other').onclick = () => { switchOutput(); checkSound(); };
+  const music = () => { const { on, volume } = musicState(); $('music-on').textContent = on ? T.musicOff : T.musicOn; $('music-on').setAttribute('aria-pressed', on); $('music').value = on ? volume : 0; };
+  setupMusic(music); music(); $('music-on').onclick = () => setMusicOn(!musicState().on); $('music').oninput = e => setMusic(+e.target.value);
   setupSound(show); show(); for (const b of document.querySelectorAll('.sound')) b.onclick = () => setMuted(!soundState().muted); $('volume').oninput = e => setVolume(+e.target.value);
 }
 
@@ -437,6 +443,7 @@ function openTab(tab) { for (const x of TABS) { $(x).hidden = x !== tab; $('tab-
 
 const openMap = id => { setAuto(false); shown = null; showMap(id); };
 function buildPanels() {
+  $('life').checked = alive; $('life').onchange = e => { alive = e.target.checked; try { localStorage.setItem(LIFE_KEY, alive ? '1' : '0'); } catch { /* хранилище недоступно */ } if (still) frame(performance.now(), true); };
   setupCards(); setupPointer(); setupSoundPanel(); setupTour();
   $('share').onclick = shareMoment; $('tour-open').onclick = () => { $('settings').hidden = true; $('gear').setAttribute('aria-expanded', false); closeInfo(); closeNote(); openTour(); };
   $('note-open').onclick = () => { const i = mainOf(beats[current]); noted = current; openNote(NOTES[i.id]); };
@@ -511,6 +518,9 @@ function moveTeam(r, k, moving) {
   if (noise) soundAt(noise, r.item.id, Math.floor(way * (noise === 'step' ? 5.5 / (lead.size || 5) : noise === 'wire' ? .35 : 2.4) / Math.PI), p.x, p.y, p.z, lead.size || 2);
 }
 const fx = effects(); fx.cue = soundAt;
+/** Погода, жители и животные: одна настройка, чтобы слабый телефон мог всё это выключить. */
+const weather = createWeather(TOUCH || compact.matches ? .5 : 1), LIFE_KEY = 'aot-map-life';
+let alive = true; try { alive = localStorage.getItem(LIFE_KEY) !== '0'; } catch { /* хранилище недоступно */ }
 /** Где сейчас отряд, который что-то несёт. */
 const carried = item => { const r = shown.routes.get(item); return r?.live ? r.token.position : null; };
 let stage = null;
@@ -626,10 +636,13 @@ function frame(now, snap) {
   if (!still && !wait) wind += dt;
   const mood = shown.mood || moodOf(String(year(beats[current]))); $('view').classList.toggle('night', mood === 'night' || mood === 'dusk');
   daylight({ scene: shown.scene, ...shown.light }, mood, snap || still ? Infinity : dt, wind, camera, controls.target);
+  weather(alive ? weatherOf(beats[current].items) : 'clear', { scene: shown.scene, ...shown.light }, snap || still ? Infinity : dt, wind, camera, controls.target, renderer.getPixelRatio());
   shown.grass(camera.position.distanceTo(controls.target));
+  shown.life(alive, wind, !beats[current].fight, mood === 'night', shown.ruins.gone);
   hearPlace(shown, mood === 'night' || mood === 'dusk', beats[current].items.some(i => i.who.includes('wall-titans')), closeUp, playing && !wait, cinema.holds());
+  scoreFor(beats[current].fight, cinema.holds());
   drawRoutes(); fx.begin(shown.scene, H * renderer.getPixelRatio() / 2 / Math.tan(camera.fov * Math.PI / 360), Math.min(1, shown.light.sun.intensity / 3.4 + .1));
-  drawStage(); shown.ruins.draw(t, beats[current].len, fx, carried); fx.end(); drawPlaces(wind); drawHalo();
+  drawStage(); shown.ruins.draw(t, beats[current].len, fx, carried, wind); fx.end(); drawPlaces(wind); drawHalo();
   renderer.render(shown.scene, camera); drawLabels();
 }
 function resize() { W = $('view').clientWidth; H = $('view').clientHeight; renderer.setSize(W, H); camera.aspect = W / H; camera.updateProjectionMatrix(); if (auto && current >= 0) goal = frameBeat(); }
