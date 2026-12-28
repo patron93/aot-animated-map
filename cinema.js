@@ -8,7 +8,7 @@ export function createCinema(app) {
   let on = false, arc = null, map = '', card = 0, last = false, intro = false, black = 0, age = 0, aim = null, full = false, idle = 0;
   const offset = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), eye = new THREE.Vector3();
   const setCard = (small, big, foot) => { $('card-small').textContent = small; $('card-big').textContent = big; $('card-foot').textContent = foot; $('cine-card').classList.remove('go'); void $('cine-card').offsetWidth; $('cine-card').classList.add('go'); card = CARD; black = 1; app.cardSound(); };
-  const showArc = () => { arc = app.now().arc; setCard(`Арка ${app.arcs.indexOf(arc) + 1}${app.guarded ? '' : ' из ' + app.arcs.length}`, arc.title, `${arc.year} год · ${/[-,]/.test(arc.chapters) ? 'главы' : 'глава'} ${arc.chapters.replace(/,(?=\S)/g, ', ')}`.replace(/(\d+-\d+) год/, '$1 годы')); };
+  const showArc = () => { arc = app.now().arc; setCard(T.arcCard(app.arcs.indexOf(arc) + 1, app.guarded ? 0 : app.arcs.length), arc.title, T.arcFoot(arc.year, arc.chapters)); };
   /** title: своя первая заставка [сверху, крупно, снизу], после неё идёт обычная заставка арки. */
   function enter(title) {
     if (on) return; on = true; last = false; intro = !!title; aim = null; $('app').classList.remove('open'); $('app').classList.add('cinema'); $('cine').hidden = false; app.controls.enabled = false;
@@ -41,5 +41,5 @@ export function createCinema(app) {
   for (const e of ['pointermove', 'pointerdown', 'keydown']) $('view').addEventListener(e, () => on && wake());
   document.addEventListener('fullscreenchange', () => { if (on && full && !document.fullscreenElement) leave(); });
   addEventListener('keydown', e => { if (on && e.key === 'Escape') { e.stopImmediatePropagation(); leave(); } }, true);
-  return { enter, leave, tick, move, isOn: () => on, holds: () => on && card > 0, finish() { last = true; const own = app.outro(); setCard(own ? 'История героя' : '', own || (app.guarded ? 'На этом пока всё' : 'Конец'), app.guarded ? 'Остальное скрыто защитой от спойлеров' : 'Неофициальный фанатский проект'); }, playing(p) { $('cine-play').textContent = p ? 'Пауза' : 'Играть'; } };
+  return { enter, leave, tick, move, isOn: () => on, holds: () => on && card > 0, finish() { last = true; const own = app.outro(); setCard(own ? T.heroStory : '', own || (app.guarded ? T.soFar : T.theEnd), app.guarded ? T.restHidden : T.fanShort); }, playing(p) { $('cine-play').textContent = p ? T.pause : T.play; } };
 }

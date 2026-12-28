@@ -95,7 +95,7 @@ function keepLoud() {
 let player = null;
 function stream() {
   if (!player) { const to = S.ctx.createMediaStreamDestination(); S.soft.disconnect(); S.soft.connect(to); player = new Audio(); player.srcObject = to.stream; player.setAttribute('playsinline', ''); keeper?.pause(); }
-  if (player.paused) player.play().catch(e => { broken = 'проигрыватель: ' + (e?.name || e); });
+  if (player.paused) player.play().catch(e => { broken = window.T.player + ': ' + (e?.name || e); });
 }
 /** Меняет путь звука и запоминает выбор. Звать из нажатия. */
 export function switchOutput() {
@@ -113,7 +113,7 @@ export async function testSound() {
   const meter = S.ctx.createAnalyser(), data = new Uint8Array(meter.fftSize); let peak = 0; S.soft.connect(meter);
   if (S.loaded()) { S.play.title(); S.play.clash(1, 0); }
   for (let i = 0; i < 12; i++) { await late(80); meter.getByteTimeDomainData(data); for (const v of data) peak = Math.max(peak, Math.abs(v - 128)); }
-  S.soft.disconnect(meter); return { ...soundState(), heard: peak > 4, context: `${S.ctx.state}, ${S.ctx.sampleRate} Гц, ${detour ? 'запасной путь' : 'обычный путь'}` };
+  S.soft.disconnect(meter); return { ...soundState(), heard: peak > 4, context: `${S.ctx.state}, ${S.ctx.sampleRate} ${window.T.hz}, ${detour ? window.T.pathBackup : window.T.pathNormal}` };
 }
 export function setMuted(on) { muted = on; if (!on && !volume) volume = .6; save(); level(); on ? letQuiet() : wake(); onchange(); }
 export function setVolume(v) { volume = clamp(v); muted = !volume; save(); level(); muted ? letQuiet() : wake(); onchange(); }

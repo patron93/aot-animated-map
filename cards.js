@@ -33,9 +33,9 @@ export function openInfo(data) {
   closeNote(); if ($('info').hidden) back = document.activeElement;
   const box = $('info-body'), dot = el('i', 'dot'), kind = el('p', 'info-kind', data.kind); box.replaceChildren(kind, el('h2', '', data.title), ...data.facts.map(f => el('p', '', f)));
   if (data.color) { dot.style.background = data.color; kind.prepend(dot); }
-  if (data.now) { const now = el('div', 'info-now'); now.append(el('h3', '', 'Сейчас: ' + data.now.title), el('p', '', data.now.text)); box.append(now); }
+  if (data.now) { const now = el('div', 'info-now'); now.append(el('h3', '', T.nowPrefix + data.now.title), el('p', '', data.now.text)); box.append(now); }
   if (data.list.length) {
-    const ul = el('ul'); box.append(el('h3', '', 'Что здесь уже было'), ul); if (data.listTitle) ul.previousSibling.textContent = data.listTitle;
+    const ul = el('ul'); box.append(el('h3', '', T.pastHere), ul); if (data.listTitle) ul.previousSibling.textContent = data.listTitle;
     for (const x of data.list) { const li = el('li'), b = el('button'); b.append(el('span', '', x.title), el('small', '', x.meta)); b.onclick = () => { closeInfo(); x.open(); }; li.append(b); ul.append(li); }
   }
   if (data.more) box.append(el('p', 'info-more', data.more));
