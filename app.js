@@ -6,6 +6,8 @@ import { scenery, groundMaterial, lights, daylight, moodOf, setShadow } from './
 import { FIGHT_BEAT, isFight, maskFoes, arenaOf, joinsFight, fightCast, stageFight, playFight, effects } from './fight.js';
 import { closeInfo, closeNote, infoOpen, noteOpen, notesMode, openInfo, openNote, setupCards, tickNote } from './cards.js';
 import { createCinema } from './cinema.js';
+import { HERO, MAIN, code, copyLink, linkFor } from './links.js';
+import { openTour, setupTour, tourOpen, tourSeen } from './tour.js';
 import { createRuins } from './ruins.js';
 import { lushMap, setGrass, sow } from './grass.js';
 import { cue, forgetCues, hearPlace, setMuted, setVolume, setupSound, soundState, switchOutput, testSound, titleSound } from './sound.js';
@@ -212,7 +214,29 @@ function showMap(id) {
 const { NOTES } = window;
 let hero = null;                                             // чью историю сейчас рассказываем
 let noted = -1, hovered = null;                               // noted: шаг, чей комментарий уже показан
-const held = () => noteOpen() || infoOpen() || cinema.holds();
+const held = () => noteOpen() || infoOpen() || tourOpen() || cinema.holds();
+
+/* ---------- Ссылки на момент ---------- */
+/** Копирует адрес и пишет это на кнопке; если браузер запретил буфер, показывает адрес текстом. */
+async function share(button, name, paged) {
+  const url = linkFor(name, paged), was = button.textContent;
+  if (await copyLink(url)) { button.textContent = 'Ссылка скопирована'; setTimeout(() => { button.textContent = was; }, 1800); }
+  else openInfo({ kind: 'Ссылка', title: 'Скопируй адрес', facts: [url], list: [], actions: [] });
+}
+function shareMoment() { const i = mainOf(beats[current]); share($('share'), code(i.id), !!i.battle); }
+/** Открывает то, что названо в адресе. Возвращает false, если такого нет или это дальше выбранной главы. */
+function openAddress(name, fresh) {
+  if (name.startsWith(HERO)) {
+    const id = name.slice(HERO.length); if (!CAST[id] || !items.some(i => i.who.includes(id))) return false;
+    if (filter?.who !== id) setFilter({ who: id, name: CAST[id].name });
+    seek(step(-1, 1)); setAuto(true); whoCard([id]); return true;
+  }
+  const named = x => x.id === name || code(x.id) === name;                 // старые ссылки вида #trost тоже работают
+  const arc = arcs.find(named), item = arc ? null : items.find(named); if (!arc && !item) return false;
+  if (filter) setFilter(null); if (fresh) t = arc ? arc.start : item.t0; else go(arc ? arc.start : item.t0);
+  return true;
+}
+function missing() { openInfo({ kind: 'Ссылка', title: 'Этот момент пока скрыт', facts: [GUARD.guarded ? 'Он дальше той главы, которую ты выбрал в защите от спойлеров. Изменить это можно в настройках.' : 'Такого момента на карте нет.'], list: [], actions: [] }); }
 /** Комментарий всплывает после того, как событие показано: у боя ближе к концу. */
 function offerNote() {
   const b = beats[current], i = mainOf(b);
@@ -236,7 +260,7 @@ function placeCard(key) {
 function whoCard(ids) {
   if (ids.length > 1) return openInfo({ kind: 'Отряд', title: crowd(ids), facts: ['Кто идёт этим маршрутом. Нажми на имя, чтобы узнать больше.'], listTitle: 'Участники', list: ids.map(id => ({ title: CAST[id].name, meta: SIDES[CAST[id].side][0], open: () => whoCard([id]) })), actions: [] });
   const [id] = ids, own = items.filter(i => i.who.includes(id)), last = own.filter(i => i.t0 <= t).sort((a, b) => a.t1 - b.t1).at(-1), { list, more } = past(own);
-  openInfo({ kind: SIDES[CAST[id].side][0], color: colorOf(id), title: CAST[id].name, facts: last ? ['Где сейчас: ' + (MAPS[last.map].parent ? MAPS[last.map].title + ', ' : '') + MAPS[last.map].places[last.places.at(-1)][2] + '.'] : [], listTitle: 'Что уже было', list, more, actions: [['Смотреть историю', () => tellStory(id)], ['Показать весь путь', () => { if (filter?.who !== id) setFilter({ who: id, name: CAST[id].name }); }]] });
+  openInfo({ kind: SIDES[CAST[id].side][0], color: colorOf(id), title: CAST[id].name, facts: last ? ['Где сейчас: ' + (MAPS[last.map].parent ? MAPS[last.map].title + ', ' : '') + MAPS[last.map].places[last.places.at(-1)][2] + '.'] : [], listTitle: 'Что уже было', list, more, actions: [['Смотреть историю', () => tellStory(id)], ['Скопировать ссылку', b => share(b, HERO + id, MAIN.includes(id)), 'keep'], ['Показать весь путь', () => { if (filter?.who !== id) setFilter({ who: id, name: CAST[id].name }); }]] });
 }
 /** Что под указателем: ближайшая метка или фигурка в пределах нескольких пикселей. */
 function pick(px, py, spare) {
@@ -370,7 +394,7 @@ function refresh() {
   $('name').textContent = i.title; $('text').textContent = i.text || '';
   $('who').replaceChildren(...i.who.map(w => { const e = el('button'), d = el('i', 'dot'); d.style.background = SIDES[CAST[w].side][1]; e.append(d, CAST[w].name); e.title = 'Показать весь путь'; e.onclick = () => setFilter({ who: w, name: CAST[w].name }); return e; }));
   $('source').textContent = [sources(i), i.guess && 'Часть пути предположительная', i.note, 'mp'.includes(i.check) && !i.note && 'Проверено не полностью'].filter(Boolean).join('. ') + '.';
-  $('note-open').hidden = !NOTES[i.id]; closeInfo(); closeNote();
+  $('share').textContent = 'Ссылка'; $('note-open').hidden = !NOTES[i.id]; closeInfo(); closeNote();
   $('caption').scrollTop = 0;
   if (!filter && beats[before]?.arc !== b.arc) listStory();
   if (beats[before]?.arc !== b.arc) { arcs.forEach(a => { a.row.classList.toggle('now', a === b.arc); a.tick.classList.toggle('now', a === b.arc); }); keepSeen($('arcs'), b.arc.row); }
@@ -413,14 +437,15 @@ function openTab(tab) { for (const x of TABS) { $(x).hidden = x !== tab; $('tab-
 
 const openMap = id => { setAuto(false); shown = null; showMap(id); };
 function buildPanels() {
-  setupCards(); setupPointer(); setupSoundPanel();
+  setupCards(); setupPointer(); setupSoundPanel(); setupTour();
+  $('share').onclick = shareMoment; $('tour-open').onclick = () => { $('settings').hidden = true; $('gear').setAttribute('aria-expanded', false); closeInfo(); closeNote(); openTour(); };
   $('note-open').onclick = () => { const i = mainOf(beats[current]); noted = current; openNote(NOTES[i.id]); };
   for (const id of IDS.filter(id => !CLOSE.includes(id))) { const b = el('button', '', MAPS[id].title); b.dataset.id = id; b.onclick = () => openMap(id); $('maps').append(b); }
   const close = el('select'), first = el('option', '', 'Крупно…'); close.id = 'close'; close.setAttribute('aria-label', 'Крупная карта места'); first.value = ''; first.disabled = true;
   close.append(first, ...CLOSE.map(id => { const o = el('option', '', MAPS[id].title); o.value = id; return o; })); close.onchange = () => openMap(close.value); $('maps').append(close);
   for (const a of arcs) {
     const li = el('li'), b = el('button'); b.append(el('span', '', a.title), el('small', '', a.year), el('small', '', (/[-,]/.test(a.chapters) ? 'Главы ' : 'Глава ') + a.chapters.replace(/,/g, ', ')));
-    b.onclick = () => { if (filter) setFilter(null); go(a.start); openTab('story'); history.replaceState(null, '', '#' + a.id); };
+    b.onclick = () => { if (filter) setFilter(null); go(a.start); openTab('story'); history.replaceState(null, '', '#' + code(a.id)); };
     li.append(b); $('arcs').append(li); a.row = b;
     a.tick = el('i'); a.tick.title = a.title; a.tick.style.left = a.start / END * 100 + '%'; $('ticks').append(a.tick);
   }
@@ -611,16 +636,19 @@ function resize() { W = $('view').clientWidth; H = $('view').clientHeight; rende
 
 function start(saved) {
   buildPanels(); resize();
-  const byHash = () => arcs.find(a => a.id === location.hash.slice(1));
   if (saved?.filter) filter = saved.filter;
-  t = saved?.t ?? byHash()?.start ?? arcs.find(a => a.id === 'fall').start;
+  t = saved?.t ?? arcs.find(a => a.id === 'fall').start;
   refresh(); listStory(); markStory();
+  const asked = saved ? '' : location.hash.slice(1), found = asked && openAddress(asked, true);
+  if (found && !asked.startsWith(HERO)) { current = -1; refresh(); listStory(); markStory(); }
   if (filter) { $('filter').hidden = false; $('tell').hidden = !filter.who; filterText(); }
   if (goal) jump(goal);
-  setPlaying(saved ? saved.playing : !still);
+  setPlaying(saved ? saved.playing : !still && !asked.startsWith(HERO));
+  if (asked && !found) missing();
+  else if (!asked && !tourSeen()) openTour();
   new ResizeObserver(resize).observe($('view'));
   document.fonts?.ready.then(() => document.querySelectorAll('.lb').forEach(e => { e.w = 0; }));
-  addEventListener('hashchange', () => { const a = byHash(); if (a) go(a.start); });
+  addEventListener('hashchange', () => { const name = location.hash.slice(1); if (name && !openAddress(name)) missing(); });
   $('fail').hidden = true; watchContext();
   window.mapDebug = { quiet(x) { t = x; refresh(); drawRoutes(); drawStage(); }, get stage() { return stage; }, renderer, get info() { return renderer.info.render; }, get movers() { return movers; },  cinema, camera, controls, beats, items, arcs, go, setFilter, setPlaying, showMap, frame, still(x) { setPlaying(false); seek(x); setAuto(true); frame(performance.now(), true); } };
   if (!window.NO_LOOP) renderer.setAnimationLoop(now => { ease60(Math.min(.1, (now - last) / 1000)); frame(now); });

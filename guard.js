@@ -50,7 +50,7 @@ function load() {
 }
 function save(v) { try { localStorage.setItem(KEY, v); } catch { window.name = MARK + v; } }
 /** Новый выбор после запуска: карта открывается заново, на той же арке, если её можно показать. */
-function change(v) { save(v); const arc = window.mapDebug?.arcs.find(a => a.row.classList.contains('now')); if (arc) history.replaceState(null, '', '#' + arc.id); location.reload(); }
+function change(v) { save(v); const arc = window.mapDebug?.arcs.find(a => a.row.classList.contains('now')); if (arc) history.replaceState(null, '', '#' + window.LINKS.code(arc.id)); location.reload(); }
 const options = select => select.append(...STEPS.map(([ch, hint]) => new Option(`Главы 1-${ch} · ${hint}`, ch)));
 
 /* ---------- Очистка данных ---------- */

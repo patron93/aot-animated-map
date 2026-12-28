@@ -39,7 +39,7 @@ export function openInfo(data) {
     for (const x of data.list) { const li = el('li'), b = el('button'); b.append(el('span', '', x.title), el('small', '', x.meta)); b.onclick = () => { closeInfo(); x.open(); }; li.append(b); ul.append(li); }
   }
   if (data.more) box.append(el('p', 'info-more', data.more));
-  const row = el('div', 'info-actions'); for (const [text, act] of data.actions) { const b = el('button', '', text); b.onclick = () => { closeInfo(); act(); }; row.append(b); } box.append(row);
+  const row = el('div', 'info-actions'); for (const [text, act, keep] of data.actions) { const b = el('button', '', text); b.onclick = () => { if (!keep) closeInfo(); act(b); }; row.append(b); } box.append(row);
   $('info').hidden = false; $('info').scrollTop = 0;
 }
 
