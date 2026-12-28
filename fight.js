@@ -1,4 +1,4 @@
-// Бой: один общий набор движений для всех битв, как у фишек в настольной игре. Без крови и без повтора конкретных сцен манги или аниме.
+// Бой: общие приёмы для каждой стороны, как у фишек в настольной игре: разведчики летают на тросах, солдаты Марлии воюют строем, большие титаны бьют медленно и по площади, малые прыгают. Без крови и без повтора конкретных сцен манги или аниме.
 // Поза каждой фигурки зависит только от времени шага, поэтому пауза, перемотка и скорость работают сами собой.
 import * as THREE from 'three';
 import { HERDS, AS_TITAN, arm } from './figures.js';
@@ -25,6 +25,9 @@ const ENEMY = new Set(['marley', 'titans']);
 /** Уходят от боя, а не дерутся. */
 const AWAY = new Set(['townsfolk', 'dimo', 'nick', 'willy', 'liberio-eldians', 'refugees', 'gabi', 'falco', 'colt', 'historia', 'azumabito', 'global-fleet']);
 const GUNS = new Set(['marley-army', 'mid-east', 'yeagerists', 'kenny-squad', 'floch', 'magath', 'pieck', 'garrison', 'pixis', 'nile', 'moblit', 'shadis']);
+/** Как воюют люди с ружьями: line — строем с перебежками и гранатами, hook — на тросах с короткими стволами. Остальные стреляют с места. */
+const MANNER = { 'marley-army': 'line', 'mid-east': 'line', magath: 'line', 'kenny-squad': 'hook', kenny: 'hook' };
+const GREAT = 10, SMALL = 4;                                  // рост, с которого титан дерётся как большой, и до которого как малый
 const MOUNTED = new Set(['charge-49', 'erwin-charge']);
 /** Проигранные людьми бои: здесь безымянные титаны не падают. */
 const LOST = new Set(['trost-lines', 'eren-eaten', 'squad-levi-death', 'utgard-siege', 'castle-night', 'odiha-stand', 'fleet-crushed', 'right-flank-destroyed', 'titan-drop', 'ymir-reveals']);
@@ -105,9 +108,31 @@ function prowl(m, tau, seed, down) {
   if (kind === 0) { A.rotation.x = mix(A.rotation.x, -1.9, Math.max(w, h)); A.rotation.z = s * (1.5 * w - .7 * h); p.yaw += s * (.6 * w - .8 * h); }
   if (kind === 1) { const G = s > 0 ? RL : LL; G.rotation.x = -1.2 * w; p.pitch += .16 * h; p.stomp = bump(k, .47, .52, .95); }
   if (kind === 2) { L.rotation.x = mix(L.rotation.x, -2.7, w); R.rotation.x = mix(R.rotation.x, -2.7, w); L.rotation.x = mix(L.rotation.x, -.9, h); R.rotation.x = mix(R.rotation.x, -.9, h); p.pitch += .5 * h; p.stomp = bump(k, .5, .56, .95) * .8; }
+  if (m.buckle) { p.lift = -.13 * m.buckle; p.pitch += .2 * m.buckle; LL.rotation.x = mix(LL.rotation.x, -1.15, m.buckle); RL.rotation.x = mix(RL.rotation.x, .75, m.buckle); p.stomp *= 1 - m.buckle; }   // подсекли ноги
   if (down) { p.pitch = mix(p.pitch, 1.5, down * down); p.yaw *= 1 - down; L.rotation.x = mix(L.rotation.x, -2.5, down); R.rotation.x = mix(R.rotation.x, -2.2, down); p.stomp *= 1 - down; }
   return p;
 }
+
+/** Большой титан: всё медленно. Метёт рукой по земле, топает так, что идёт волна, бьёт двумя руками, окутывается паром. */
+function colossal(m, tau, seed) {
+  const T = 5, n = Math.floor(tau / T), k = tau / T - n, kind = (Math.floor(rand(1, seed) * 4) + n) % 4, [L, R] = m.body.arms, [LL, RL] = m.body.legs, s = rand(n, seed + 2) < .5 ? -1 : 1, A = s > 0 ? R : L, B = s > 0 ? L : R;
+  const p = { pitch: .04 + .02 * Math.sin(tau), roll: 0, yaw: 0, lift: 0, shock: 0, sweep: 0, steam: 0, side: s }, w = bump(k, .08, .38, .5), h = bump(k, .38, .6, .95);
+  L.rotation.x = -.2 + .08 * Math.sin(tau * .9); R.rotation.x = -.2 - .08 * Math.sin(tau * .9); step(m, tau, .12);
+  if (kind === 0) { const c = smooth(.34, .74, k), low = bump(k, .12, .34, .92); p.pitch += .62 * low; p.yaw = s * (.75 - 1.5 * c) * low; A.rotation.x = mix(A.rotation.x, -1.15, low); A.rotation.z = s * (.9 - 1.1 * c) * low; B.rotation.x = mix(B.rotation.x, .5, low); p.sweep = bump(k, .34, .5, .76); }
+  if (kind === 1) { const G = s > 0 ? RL : LL; G.rotation.x = -1.35 * w; p.pitch += -.12 * w + .14 * h; p.roll = -s * .1 * w; }
+  if (kind === 2) { for (const a of [L, R]) { a.rotation.x = mix(a.rotation.x, -2.9, w); a.rotation.x = mix(a.rotation.x, -.95, h); } p.pitch += -.16 * w + .7 * h; }
+  if (kind === 1 || kind === 2) p.shock = k > .5 ? (k - .5) / .5 : 0;
+  if (kind === 3) { p.steam = bump(k, .2, .45, .95); L.rotation.z = -.14 - .5 * p.steam; R.rotation.z = .14 + .5 * p.steam; p.pitch -= .1 * p.steam; }
+  return p;
+}
+/** Малый титан: припадает к земле, прыгает и бьёт сверху, потом отскакивает. */
+function pounce(m, tau, seed) {
+  const T = 2.3, n = Math.floor(tau / T), k = tau / T - n, [L, R] = m.body.arms, [LL, RL] = m.body.legs, low = bump(k, .02, .22, .34), air = bump(k, .28, .46, .64), hit = bump(k, .5, .62, .85), s = rand(n, seed) < .5 ? -1 : 1;
+  LL.rotation.x = -1.1 * low + .7 * air; RL.rotation.x = -1 * low + .5 * air; L.rotation.x = mix(mix(-.8, .5, low), -2.6, air); R.rotation.x = mix(mix(-.7, .6, low), -2.4, air); if (hit) L.rotation.x = R.rotation.x = mix(L.rotation.x, -.7, hit);
+  return { pitch: .4 + .3 * low + .15 * hit - .1 * air, yaw: s * .7 * bump(k, .66, .84, 1), roll: s * .15 * air, lift: -.1 * low + .42 * Math.sin(Math.PI * clamp((k - .26) / .34)), ahead: .3 * air, stomp: bump(k, .59, .63, .9) * .7 };
+}
+/** Приём разведчика на круге номер n: 0 виток и удар, 1 низкий проход у ног, 2 падение сверху с вращением, 3 подъём вдоль спины. */
+const LAP = 2.9, trick = (m, q) => { const v = q / LAP + m.no * .37, n = Math.floor(v); return [Math.floor(rand(n * 3 + m.no, 5) * 4), v - n]; };
 
 /** Один кадр боя. env: { x, z, scale, wall, away, ground(x,z), home(m) → [x,y,z], start } ; fx: эффекты. */
 export function playFight(F, tau, len, env, fx) {
@@ -126,8 +151,8 @@ export function playFight(F, tau, len, env, fx) {
   for (const { a, b, i, n } of F.duels) {
     const Ha = a.body.size * S, Hb = b.body.size * S, avg = (Ha + Hb) / 2, turn = .9 + i * 2 + time * .13 + .35 * Math.sin(time * .6 + i), gap = avg * .62 + Math.abs(Ha - Hb) * .06, ox = cx + (i - (n - 1) / 2) * avg * 1.5, dx = Math.sin(turn), dz = Math.cos(turn), share = Ha / (Ha + Hb);
     [[a, 0, -1, Ha, 1 - share], [b, 1, 1, Hb, share]].forEach(([m, who, s, H, k]) => {
-      const p = exchange(m, time, F.seed + i * 13, who), out = gap * k - p.ahead * H; put(m, ox + dx * s * out + dz * p.side * H, cz + dz * s * out - dx * p.side * H, turn + (s < 0 ? 0 : Math.PI), p, H);
-      if (p.hit > .02) { const y = m.body.position.y + H * .74; fx.spark(ox + dx * s * -.05 * H, y, cz + dz * s * -.05 * H, H * .3, p.hit * on, time * 3 + i); fx.cue('punch', i, Math.floor(time / CYCLE), ox, y, cz, H); }
+      const p = exchange(m, time * (avg > GREAT * S ? .62 : 1), F.seed + i * 13, who), out = gap * k - p.ahead * H; put(m, ox + dx * s * out + dz * p.side * H, cz + dz * s * out - dx * p.side * H, turn + (s < 0 ? 0 : Math.PI), p, H);
+      if (p.hit > .02) { const y = m.body.position.y + H * .74; fx.spark(ox + dx * s * -.05 * H, y, cz + dz * s * -.05 * H, H * .3, p.hit * on, time * 3 + i); fx.cue('punch', i, Math.floor(time * (avg > GREAT * S ? .62 : 1) / CYCLE), ox, y, cz, H); }
       if (p.thud > .02) fx.cue('fall', m.no, Math.floor(time / CYCLE), m.body.position.x, 1, m.body.position.z, H);
       if (p.thud > .02) for (let q = 0; q < 9; q++) fx.dust(m.body.position.x + dx * s * H * .5 + Math.sin(q * .7) * H * .34 * (1.4 - p.thud), m.body.position.y + .5, m.body.position.z + dz * s * H * .5 + Math.cos(q * .7) * H * .34 * (1.4 - p.thud), H * .32, p.thud * .6 * on);
       fx.cue('step', m.no, Math.floor((time * 3.2 + who) / Math.PI), m.body.position.x, 1, m.body.position.z, H);
@@ -140,9 +165,16 @@ export function playFight(F, tau, len, env, fx) {
   }
   // 2. Титаны, на которых нападают люди
   for (const m of F.members) if (m.role === 'prowl') {
-    const H = m.body.size * S, wide = Math.max(5.5, m.body.size * .95) * S, fallAt = span * (.5 + .12 * m.slot), down = m.falls ? smooth(fallAt, fallAt + .9, time) : 0, k = m.slot - (m.of - 1) / 2, p = prowl(m, Math.min(time, m.falls ? fallAt + .9 : 99), F.seed + m.no, down);
+    const H = m.body.size * S, wide = Math.max(5.5, m.body.size * .95) * S, fallAt = span * (.5 + .12 * m.slot), down = m.falls ? smooth(fallAt, fallAt + .9, time) : 0, k = m.slot - (m.of - 1) / 2, great = m.body.size >= GREAT, small = m.body.size < SMALL && !HERDS[m.id];
+    m.buckle = great ? 0 : Math.max(0, ...F.members.filter(o => o.role === 'fly' && o.target === m).map(o => { const [kind, u] = trick(o, time); return kind === 1 ? bump(u, .48, .58, .95) : 0; }));
+    const p = great ? colossal(m, time, F.seed + m.no) : small ? pounce(m, time, F.seed + m.no) : prowl(m, Math.min(time, m.falls ? fallAt + .9 : 99), F.seed + m.no, down); m.push = great ? Math.max(p.steam, p.shock ? bump(p.shock, 0, .25, .8) * .8 : 0) : 0;
     put(m, cx + k * wide + Math.sin(time * .5 + m.no) * .8 * S, cz + ((m.slot % 2) - .5) * wide * (m.of > 1 ? .8 : 0) + Math.cos(time * .4 + m.no) * .8 * S, env.wall ? (env.away > 0 ? Math.PI : 0) + k * -.2 : -k * .5 + Math.sin(time * .45 + m.no) * .7, p, H); m.down = down;
     const { x, y, z } = m.body.position; if (!down) fx.cue('step', m.no, Math.floor(time * 2 / Math.PI), x, y, z, H * .8); if (down > .85) fx.cue('fall', m.no, 1, x, y, z, H); if (p.stomp > .02) fx.cue('stomp', m.no, Math.floor(time / 2.7), x, y, z, H);
+    if (great) {                                               // удар по площади: волна пыли, след от руки, пар
+      const turn = m.yaw + (p.yaw || 0); if (p.shock > 0) { fx.cue('stomp', m.no, Math.floor(time / 5), x, y, z, H); const r = H * (.25 + 1.1 * Math.sqrt(p.shock)); for (let q = 0; q < 26; q++) { const a = q * .2417; fx.dust(x + Math.sin(a) * r, y + .5 + (1 - p.shock) * 1.2, z + Math.cos(a) * r, H * (.13 + .12 * p.shock), .7 * (1 - p.shock) * on); } }
+      if (p.sweep > .02) { fx.cue('fall', m.no, Math.floor(time / 5), x, y, z, H); for (let q = 0; q < 10; q++) { const a = turn + p.side * (.1 + q * .09), r = H * (.62 - q * .012); fx.dust(x + Math.sin(a) * r, y + .6 + q * .12, z + Math.cos(a) * r, H * (.12 + q * .012), p.sweep * (.7 - q * .05) * on); } }
+      if (p.steam > .02) for (let q = 0; q < 30; q++) { const a = q * 2.4, rise = (time * .55 + q * .137) % 1, r = H * (.16 + rise * .4) * (.7 + .3 * p.steam); fx.dust(x + Math.sin(a) * r, y + H * (.15 + .7 * rand(q, 3) + rise * .3), z + Math.cos(a) * r, H * (.1 + rise * .16), p.steam * (1 - rise) * .55 * on, true); }
+    }
     if (p.stomp > .02) for (let q = 0; q < 8; q++) fx.dust(x + Math.sin(q * .785) * H * (.55 - .3 * p.stomp), y + .4, z + Math.cos(q * .785) * H * (.55 - .3 * p.stomp), H * .26, p.stomp * .55 * on);
     if (down > 0) { const land = time - fallAt - .75; for (let q = 0; q < 10; q++) { const d = (q / 10) * H * .9, rise = ((time * .5 + q * .37) % 1); fx.dust(x + Math.sin(m.yaw) * d + Math.sin(q * 5) * H * .12, y + .4 + rise * H * .5, z + Math.cos(m.yaw) * d + Math.cos(q * 5) * H * .12, H * (.2 + rise * .2), (land > 0 ? .4 : .15) * (1 - rise) * on, true); } }
   }
@@ -150,11 +182,11 @@ export function playFight(F, tau, len, env, fx) {
   for (const m of F.members) if (m.target?.titan && !m.titan && m.role !== 'guard') {
     const T = m.target, t = T.body.position, H = T.body.size * S, h = 2 * S * 1.35, tall = H * (1 - .72 * (T.down || 0)), dir = m.no % 2 ? 1 : -1, base = m.no * 2.4;
     if (m.role === 'fly') {
-      const at = q => { const u = (q / 2.9 + m.no * .37) % 1, near = bump(u, .3, .5, .66), a = base + dir * (q * 1.05 + .8 * near), r = mix(H * .46 + 2.6 * S, H * .15 + .7 * S, near), y = mix(tall * (.5 + .3 * Math.sin(q * 1.6 + m.no * 1.9)), tall * .9, near); return [t.x + Math.sin(a) * r, Math.max(t.y + .4, t.y + y), t.z + Math.cos(a) * r, near]; };
-      const [x, y, z, near] = at(time), [x2, y2, z2] = at(time + .06), yaw = Math.atan2(x2 - x, z2 - z), climb = Math.atan2(y2 - y, Math.hypot(x2 - x, z2 - z)), [L, R] = m.body.arms;
+      const at = q => { const u = (q / 2.9 + m.no * .37) % 1, kind = trick(m, q)[0], near = bump(u, .3, .5, .66), over = kind === 2 ? bump(u, .08, .3, .52) : 0, climb = kind === 3 ? bump(u, .2, .5, .7) : 0, a = base + dir * (q * 1.05 + (kind === 1 ? 1.7 : .8) * near + 1.2 * climb), r = mix(H * .46 + 2.6 * S, H * (kind === 1 ? .2 : .15) + .7 * S, Math.max(near, climb * .8)) * (1 - .55 * over) + (T.push || 0) * H * .45, goal = kind === 1 ? tall * .1 : tall * .9, y = mix(tall * (.5 + .3 * Math.sin(q * 1.6 + m.no * 1.9)), goal, near) + over * tall * .75; return [t.x + Math.sin(a) * r, Math.max(t.y + .4, t.y + y), t.z + Math.cos(a) * r, near]; };
+      const [kindNow] = trick(m, time), [x, y, z, near] = at(time), [x2, y2, z2] = at(time + .06), yaw = Math.atan2(x2 - x, z2 - z), climb = Math.atan2(y2 - y, Math.hypot(x2 - x, z2 - z)), [L, R] = m.body.arms;
       L.rotation.x = R.rotation.x = mix(.7, -1.9, near); L.rotation.z = -1.1; R.rotation.z = 1.1; m.body.legs[0].rotation.x = .5; m.body.legs[1].rotation.x = .15;
-      put(m, x, z, yaw, { pitch: .95 - climb * .7, roll: dir * -.45, yaw: near > .2 ? near * dir * 3 : 0 }, h, y);
-      const b = m.body.position, hx = t.x + Math.sin(m.yaw) * H * .1, hy = t.y + tall * (.68 + .14 * Math.sin(m.no)); if (on > .3 && near < .85) for (const s of [-1, 1]) fx.line(b.x, b.y + h * .4, b.z, hx + s * H * .1, hy, t.z, .8 * on);
+      put(m, x, z, yaw, { pitch: .95 - climb * .7, roll: dir * -.45, yaw: near > .2 ? near * dir * (kindNow === 2 ? 12 : 3) : 0 }, h, y);
+      const b = m.body.position, hx = t.x + Math.sin(m.yaw) * H * .1, hy = t.y + tall * (kindNow === 1 ? .3 : .68 + .14 * Math.sin(m.no)); if (on > .3 && near < .85) for (const s of [-1, 1]) fx.line(b.x, b.y + h * .4, b.z, hx + s * H * .1, hy, t.z, .8 * on);
       const lap = (time / 2.9 + m.no * .37) % 1, turnNo = Math.floor(time / 2.9 + m.no * .37); if (lap < .12) fx.cue('wire', m.no, turnNo, b.x, b.y, b.z);
       if (near > .35) { fx.cue('blade', m.no, turnNo, b.x, b.y, b.z); fx.slash(b.x, b.y + h * .45, b.z, h * .7, yaw, near * on); fx.spark(mix(b.x, t.x, .5), b.y + h * .3, mix(b.z, t.z, .5), h * .5, (near - .35) * on, m.no); }
     } else if (m.role === 'rider') {
@@ -167,17 +199,44 @@ export function playFight(F, tau, len, env, fx) {
   // 4. Люди против людей
   /** Стрелок: целится, отдача, вспышка и дымок. */
   function volley(m, x, z, tx, ty, tz, h) {
+    if (MANNER[m.id] === 'line') return squadFire(m, x, z, tx, ty, tz, h);
+    if (MANNER[m.id] === 'hook') return hookFire(m, x, z, tx, ty, tz, h);
     const u = (time / 1.7 + rand(m.no, F.seed)) % 1, kick = 1 - smooth(0, .18, u), [L, R] = m.body.arms, yaw = Math.atan2(tx - x, tz - z), aim = Math.atan2(ty - h * .7, Math.hypot(tx - x, tz - z)) * .5; R.rotation.x = -1.5 - aim - kick * .25; L.rotation.x = -1.35 - aim; L.rotation.z = .5; m.body.legs[0].rotation.x = -.35; m.body.legs[1].rotation.x = .35;
     put(m, x - Math.sin(yaw) * kick * .25, z - Math.cos(yaw) * kick * .25, yaw, { pitch: .08 - kick * .12 }, h); const b = m.body.position, gx = b.x + Math.sin(yaw) * h * .75, gy = b.y + h * .74, gz = b.z + Math.cos(yaw) * h * .75;
     if (u < .1) { fx.cue('shot', m.no, Math.floor(time / 1.7 + rand(m.no, F.seed)), gx, gy, gz); fx.spark(gx, gy, gz, h * .3, (1 - u * 10) * on, m.no); const f = u * 10; fx.line(mix(gx, tx, f), mix(gy, ty, f), mix(gz, tz, f), mix(gx, tx, Math.min(1, f + .2)), mix(gy, ty, Math.min(1, f + .2)), mix(gz, tz, Math.min(1, f + .2)), on, true); }
     if (u < .7) fx.dust(gx, gy + u * 1.2, gz, h * (.2 + u * .4), (.7 - u) * .7 * on, true);
   }
+  /** Выстрел из руки: u от 0 до 1 после нажатия на спуск. */
+  function flash(m, n, u, [gx, gy, gz], [tx, ty, tz], h) {
+    if (u < 0 || u > 1) return; if (u < .16) { const f = u / .16; fx.cue('shot', m.no, n, gx, gy, gz); fx.spark(gx, gy, gz, h * .3, (1 - f) * on, m.no); fx.line(mix(gx, tx, f), mix(gy, ty, f), mix(gz, tz, f), mix(gx, tx, Math.min(1, f + .2)), mix(gy, ty, Math.min(1, f + .2)), mix(gz, tz, Math.min(1, f + .2)), on, true); }
+    fx.dust(gx, gy + u * 1.2, gz, h * (.2 + u * .4), (1 - u) * .5 * on, true);
+  }
+  /** Солдаты Марлии: первая шеренга с колена, вторая стоя, потом перебежка пригнувшись и граната. */
+  function squadFire(m, x, z, tx, ty, tz, h) {
+    const C = 6.4, n = Math.floor(time / C), u = time - n * C, rank = m.no % 2, [L, R] = m.body.arms, [LL, RL] = m.body.legs, yaw = Math.atan2(tx - x, tz - z), spot = q => (rand(q, m.no) - .5) * 3.4 * S, run = smooth(2.3, 3.5, u), moving = bump(u, 2.2, 2.9, 3.6), shift = mix(spot(n), spot(n + 1), run), back = rank * 1.5 * S;
+    const px = x + Math.cos(yaw) * shift - Math.sin(yaw) * back, pz = z - Math.sin(yaw) * shift - Math.cos(yaw) * back, thrower = m.no % 3 === n % 3, wind = thrower ? bump(u, 4.5, 4.95, 5.2) : 0, fling = thrower ? bump(u, 4.95, 5.2, 5.8) : 0, duck = thrower ? 0 : bump(u, 5.4, 5.8, 6.4), kneel = Math.max(rank ? 0 : 1 - moving, duck), aim = Math.atan2(ty - h * .7, Math.hypot(tx - x, tz - z)) * .5;
+    const shots = [.3 + rank * .7, 1.5 + rank * .35, 3.9 + rank * .2], last = shots.findLastIndex(s => u >= s), since = last < 0 ? 9 : u - shots[last], kick = 1 - smooth(0, .3, since);
+    R.rotation.x = mix(-1.5 - aim - kick * .25, -.5, moving); L.rotation.x = mix(-1.35 - aim, -.7, moving); L.rotation.z = .5 * (1 - moving); LL.rotation.x = mix(-.3, -1.5, kneel); RL.rotation.x = mix(.3, .55, kneel); if (moving) step(m, time * 11 + m.no, .9 * moving);
+    if (thrower) { L.rotation.x = mix(L.rotation.x, 1.1, wind); L.rotation.x = mix(L.rotation.x, -2.5, fling); }
+    put(m, px, pz, yaw, { pitch: .08 - kick * .12 + .4 * moving + .35 * duck - .2 * wind + .25 * fling, yaw: moving * (spot(n + 1) > spot(n) ? 1 : -1) * 1.1, lift: -.17 * kneel }, h);
+    const b = m.body.position, gun = [b.x + Math.sin(yaw) * h * .75, b.y + h * .74, b.z + Math.cos(yaw) * h * .75]; if (last >= 0) flash(m, n * 9 + last, since / 1.1, gun, [tx, ty, tz], h);
+    if (thrower && u > 5.05) { const f = (u - 5.05) / .75, gy = env.ground(tx, tz); if (f < 1) { const X = q => [mix(b.x, tx, q), mix(b.y + h, gy + .5, q) + Math.sin(Math.PI * q) * h * 2, mix(b.z, tz, q)], [ax, ay, az] = X(f), [cx2, cy2, cz2] = X(Math.max(0, f - .06)); fx.line(cx2, cy2, cz2, ax, ay, az, on, true); fx.dust(ax, ay, az, h * .12, .7 * on); } else { const g = (u - 5.8) / .6; fx.cue('punch', 'bomb' + m.no, n, tx, gy, tz, 9); if (g < .5) fx.spark(tx, gy + 1, tz, h * .6, (1 - g * 2) * on, n); for (let q = 0; q < 9; q++) fx.dust(tx + Math.sin(q * .7) * h * g * 1.2, gy + .6 + g * h * (.3 + .5 * rand(q)), tz + Math.cos(q * .7) * h * g * 1.2, h * (.35 + g * .5), .6 * (1 - g) * on); } }
+  }
+  /** Отряд Кенни: качается на тросах и стреляет в верхней точке. */
+  function hookFire(m, x, z, tx, ty, tz, h) {
+    const T = 2.6, v = time / T + rand(m.no, F.seed), n = Math.floor(v), u = v - n, side = n % 2 ? 1 : -1, yaw = Math.atan2(tx - x, tz - z), s = side * Math.cos(Math.PI * u) * 3.2 * S, air = Math.sin(Math.PI * u), [L, R] = m.body.arms;
+    L.rotation.x = R.rotation.x = -1.45; L.rotation.z = -.15; R.rotation.z = .15; m.body.legs[0].rotation.x = -.9 * air; m.body.legs[1].rotation.x = .5 * air;
+    put(m, x + Math.cos(yaw) * s, z - Math.sin(yaw) * s, yaw, { pitch: -.15 * air, roll: -side * .5 * Math.cos(Math.PI * u) * air, lift: narrow ? .2 * air : 1.1 * air }, h);
+    const b = m.body.position; if (air > .15 && !narrow) for (const q of [-1, 1]) fx.line(b.x, b.y + h * .45, b.z, x + Math.cos(yaw) * q * 3 * S - Math.sin(yaw) * 2 * S, env.ground(x, z) + h * 3.6, z - Math.sin(yaw) * q * 3 * S - Math.cos(yaw) * 2 * S, .7 * air * on);
+    if (u < .1) fx.cue('wire', m.no, n, b.x, b.y, b.z); flash(m, n * 2 + 1, (u - .42) * T, [b.x + Math.sin(yaw) * h * .6, b.y + h * .74, b.z + Math.cos(yaw) * h * .6], [tx, ty, tz], h);
+  }
   for (const m of F.members) if (m.role === 'spar' || (m.role === 'shoot' && !m.spare)) {
     const h = 2 * S * 1.35, wide = (m.role === 'shoot' ? 4.2 : 4) * S, k = m.pair - (m.pairs - 1) / 2, turn = narrow ? Math.PI / 2 : m.role === 'shoot' ? .5 + k * .1 : m.pair * 1.3 + time * .35, ox = cx + k * (narrow ? 7 * S : wide), oz = cz + (narrow ? 0 : (m.pair % 2 - .5) * wide * (m.role === 'spar' ? 1 : .3)), dx = Math.sin(turn), dz = Math.cos(turn);
     if (m.role === 'spar' || !m.gun) {
       const p = exchange(m, time + m.pair * .7, F.seed + m.pair * 17, m.end < 0 ? 0 : 1), q = m.role === 'shoot' ? .5 + .5 * Math.sin(time * 1.3 + m.no) : 0, out = h * (m.role === 'shoot' ? mix(2.2, .25, q) : .42) - p.ahead * h, side = p.side * h + (m.role === 'shoot' ? Math.sin(time * 3.1 + m.no) * 1.4 * S : 0);
-      if (p.hit < .02 && q) p.lift += .25 * Math.abs(Math.sin(time * 3.1 + m.no)); put(m, ox + dx * m.end * out + dz * side, oz + dz * m.end * out - dx * side, turn + (m.end < 0 ? 0 : Math.PI), p, h);
-      const b = m.body.position; if (p.hit > .02) { fx.cue('clash', m.pair, Math.floor((time + m.pair * .7) / CYCLE), b.x, b.y, b.z); fx.spark(b.x - dx * m.end * h * .5, b.y + h * .65, b.z - dz * m.end * h * .5, h * .34, p.hit * on, time * 3 + m.no); fx.slash(b.x - dx * m.end * h * .4, b.y + h * .6, b.z - dz * m.end * h * .4, h * .55, m.yaw, p.hit * on); } if (p.thud > .02) fx.dust(b.x, b.y + .3, b.z, h * .9, p.thud * .5 * on);
+      if (p.hit < .02 && q) p.lift += .25 * Math.abs(Math.sin(time * 3.1 + m.no)); const leap = m.role === 'shoot' && !narrow && !MANNER[m.id] ? Math.sin(Math.PI * clamp((Math.sin(time * 1.3 + m.no) + .55) / 1.2)) : 0; if (leap > .05) p.lift += leap * .8; put(m, ox + dx * m.end * out + dz * side, oz + dz * m.end * out - dx * side, turn + (m.end < 0 ? 0 : Math.PI), p, h);
+      const b = m.body.position; if (leap > .25) for (const g of [-1, 1]) fx.line(b.x, b.y + h * .45, b.z, m.target.body.position.x + dz * g * 2.6 * S, env.ground(b.x, b.z) + h * 3, m.target.body.position.z - dx * g * 2.6 * S, .6 * leap * on);   // разведчик налетает на стрелков на тросах
+      if (p.hit > .02) { fx.cue('clash', m.pair, Math.floor((time + m.pair * .7) / CYCLE), b.x, b.y, b.z); fx.spark(b.x - dx * m.end * h * .5, b.y + h * .65, b.z - dz * m.end * h * .5, h * .34, p.hit * on, time * 3 + m.no); fx.slash(b.x - dx * m.end * h * .4, b.y + h * .6, b.z - dz * m.end * h * .4, h * .55, m.yaw, p.hit * on); } if (p.thud > .02) fx.dust(b.x, b.y + .3, b.z, h * .9, p.thud * .5 * on);
     } else volley(m, ox + dx * m.end * h * 2.2, oz + dz * m.end * h * 2.2, ...aimAt(m.target, h), h);
   }
   function aimAt(o, h) { const b = o.body.position; return [b.x, b.y + h * .6, b.z]; }
@@ -193,7 +252,7 @@ export function playFight(F, tau, len, env, fx) {
 
 /* ---------- Пыль, искры, тросы ---------- */
 export function effects() {
-  const N = 420, L = 160, group = new THREE.Group(), pg = new THREE.BufferGeometry(), lg = new THREE.BufferGeometry(), f = (n, k) => new THREE.BufferAttribute(new Float32Array(n * k), k).setUsage(THREE.DynamicDrawUsage);
+  const N = 900, L = 200, group = new THREE.Group(), pg = new THREE.BufferGeometry(), lg = new THREE.BufferGeometry(), f = (n, k) => new THREE.BufferAttribute(new Float32Array(n * k), k).setUsage(THREE.DynamicDrawUsage);
   pg.setAttribute('position', f(N, 3)); pg.setAttribute('look', f(N, 4)); pg.setAttribute('size', f(N, 1)); lg.setAttribute('position', f(L * 2, 3)); lg.setAttribute('color', f(L * 2, 4));
   const uniforms = { uSize: { value: 800 }, uLight: { value: 1 } };
   const dots = new THREE.Points(pg, new THREE.ShaderMaterial({ uniforms, transparent: true, depthWrite: false, vertexShader: 'attribute vec4 look; attribute float size; uniform float uSize; varying vec4 vL; void main(){ vL=look; vec4 v=modelViewMatrix*vec4(position,1.); gl_Position=projectionMatrix*v; gl_PointSize=size*uSize/-v.z; }', fragmentShader: 'uniform float uLight; varying vec4 vL; void main(){ float d=length(gl_PointCoord-.5)*2.; bool hot=vL.r>1.; gl_FragColor=vec4(hot?vL.rgb:vL.rgb*uLight,vL.a*smoothstep(1.,hot?.3:.0,d)); }' }));

@@ -3,7 +3,9 @@
 {
   const { smooth, wave, fine, inside, hill, near, blend, ring, houses, trees, cluster, rampart, room, district, CANAL, top } = window.MAP_TOOLS;
   const MASONRY = new Set(['#d8cdb8', '#d8cba9', '#cfc6b2', '#e6dcc4', '#8f8a7e']);
-  const solid = (kit, color, [w, h, d], [x, y, z], turn = 0) => { const m = new kit.THREE.Mesh(kit.box, MASONRY.has(color) ? kit.stone(color, .8) : kit.mat(color)); m.scale.set(w, h, d); m.position.set(x, y, z); m.rotation.y = turn; m.castShadow = m.receiveShadow = true; kit.scene.add(m); return m; };
+  const solid = (kit, color, [w, h, d], [x, y, z], turn = 0) => { const m = new kit.THREE.Mesh(kit.box, MASONRY.has(color) ? kit.stone(color, .8) : kit.mat(color)); m.scale.set(w, h, d); m.position.set(x, y, z); m.rotation.y = turn; m.castShadow = m.receiveShadow = true; kit.scene.add(m); ruin(kit, m, Math.max(w, d), h); return m; };
+  /** Постройка, которая может рухнуть. */
+  const ruin = (kit, mesh, size, tall) => { const { x, y, z } = mesh.position; kit.pieces.push({ kind: 'solid', x, z, y: y - tall / 2, size: Math.min(size, 10), tall, parts: [{ mesh, role: 'body' }] }); };
   const away = (places, r) => ([x, z]) => !Object.entries(places).some(([k, p]) => !(p[3]?.h > 8) && Math.hypot(x - p[0], z - p[1]) < room(k, r));
 
   /* ---------- Трост ---------- */
@@ -16,7 +18,7 @@
       't-roofs34': [-12, 13, 'Крыши 34-го отряда'], 't-fall': [-16, -2, 'Где упала Микаса'], 't-depot': [20, -14, 'Склад с газом'], 't-square': [-22, -20, 'Где окружили Эрена'],
       't-wall-n': [18, -30, 'Стена Роза, штаб Пиксиса', { h: top }], 't-camp': [4, -48, 'Сбор за воротами'], 't-boulder': [36, 8, 'Валун'], 't-lure': [-46, -18, 'Дальний угол, приманка'], 't-marco': [-40, 2, 'Крыша, где погиб Марко'],
     },
-    extra(kit) { const m = new kit.THREE.Mesh(new kit.THREE.IcosahedronGeometry(3.4, 0), kit.mat('#8d877b')); m.position.set(41, 3, 5); m.castShadow = true; kit.scene.add(m); },
+    extra(kit) { const m = new kit.THREE.Mesh(new kit.THREE.IcosahedronGeometry(3.4, 0), kit.mat('#8d877b')); m.position.set(41, 3, 5); m.castShadow = true; kit.scene.add(m); kit.boulder = m; },
   });
 
   /* ---------- Либерио ---------- */
@@ -76,7 +78,7 @@
     build(kit) {
       const S = '#cfc6b2', y = kit.ground(0, -6) - 1, R = 18, at = k => { const a = k * Math.PI * 2 / 5 + .2; return [4 + Math.sin(a) * R, 2 + Math.cos(a) * R]; };
       rampart(kit, 0, 78, 210, 11, 3, 5.5, 0, kit.stone('#eae1cb'));
-      const tower = (x, z, r, h) => { const m = new kit.THREE.Mesh(new kit.THREE.CylinderGeometry(r, r * 1.08, h, 14), kit.stone(S, .8)); m.position.set(x, y + h / 2, z); m.castShadow = m.receiveShadow = true; kit.scene.add(m); };
+      const tower = (x, z, r, h) => { const m = new kit.THREE.Mesh(new kit.THREE.CylinderGeometry(r, r * 1.08, h, 14), kit.stone(S, .8)); m.position.set(x, y + h / 2, z); m.castShadow = m.receiveShadow = true; kit.scene.add(m); ruin(kit, m, r * 2, h); };
       tower(0, -6, 4.2, 14.2); tower(9, -9, 2.2, 10); solid(kit, S, [6, 1, 1.6], [5, y + 8, -7.6], -.3); solid(kit, '#8a6a48', [4, 2, 3], [14, y + 1.6, -3]);
       for (let k = 0; k < 5; k++) { const a = at(k), b = at(k + 1), broken = k === 0 || k === 3, n = 6; for (let i = 0; i < n; i++) { if (broken && i > 1 && i < 4) continue; const q = (i + .5) / n; solid(kit, S, [Math.hypot(b[0] - a[0], b[1] - a[1]) / n + .2, 4.6 - (i % 2) * .7, 1.5], [a[0] + (b[0] - a[0]) * q, y + 2, a[1] + (b[1] - a[1]) * q], -Math.atan2(b[1] - a[1], b[0] - a[0])); } }
       trees(kit, [[-60, -20, 26], [56, -34, 26], [-40, 52, 14], [70, 52, 18], [0, -74, 22]].flatMap(([x, z, r]) => cluster(kit, x, z, r, r * 7, 2.6)).filter(([x, z]) => z < 70 && Math.hypot(x, z) > 30).filter(away(utgardPlaces, 7)));

@@ -38,8 +38,11 @@ aside{grid-area:side;background:var(--panel);display:flex;flex-direction:column;
 .tabs{display:flex;border-bottom:1px solid var(--line);flex:none}
 .tabs button{flex:1;font-weight:700;color:var(--soft)}
 .tabs [aria-selected=true]{color:var(--ink);box-shadow:inset 0 -3px var(--deep)}
-#filter{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 16px;background:var(--mark);font-size:15px}
-#clear{text-decoration:underline;flex:none}
+#filter{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:4px 16px;background:var(--mark);font-size:15px}
+#filter span{flex:1;min-width:0}
+#clear,#tell{text-decoration:underline;flex:none}
+#tell{font-weight:700}
+.lb.hero{outline:2px solid var(--mark);outline-offset:1px}
 .list{overflow:auto;flex:1;padding:6px 0;margin:0;list-style:none}
 .list ul{padding:0;margin:0;list-style:none}
 .list button{width:100%;text-align:left;padding:8px 16px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;align-items:baseline}

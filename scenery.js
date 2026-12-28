@@ -127,12 +127,13 @@ export function scenery(kit) {
   /** Дома: три вида фасада, двускатные и вальмовые крыши, трубы, иногда второй ярус. spots: [x, z, размер, поворот]. */
   function houses(spots) {
     for (const [x, z, s] of spots) kit.worn.push([x, z, s * 1.5]);
-    const list = spots.map(([x, z, s, a = 0]) => { const q = hash(x, z), tall = .82 + hash(z, x) * .62; return { x, z, s, a, y: ground(x, z), h: s * tall, kind: Math.floor(q * 3), hip: hash(x * 3, z) < .36, q, pitch: s * (.55 + .3 * hash(x, z * 5)) }; });
-    for (let k = 0; k < 3; k++) many(kit.box, facade(k), list.filter(b => b.kind === k), (o, b) => { o.position.set(b.x, b.y + b.h / 2 - .1, b.z); o.rotation.y = b.a; o.scale.set(b.s, b.h + .2, b.s * 1.24); }, { colors: b => PLASTER[Math.floor(hash(b.z, b.x * 2) * PLASTER.length)] });
-    for (const hip of [false, true]) many(roofShape(hip ? .3 : 0), hip ? roofMat : [roofMat, std('#e6dac2')], list.filter(b => b.hip === hip), (o, b) => { o.position.set(b.x, b.y + b.h - .06, b.z); o.rotation.y = b.a; o.scale.set(b.s * 1.24, b.pitch, b.s * 1.42); }, { colors: b => ROOFS[Math.floor(b.q * 97) % ROOFS.length] });
-    const flues = list.filter(b => b.q * 10 % 1 < .7); many(kit.box, std('#8d7466'), flues, (o, b) => { const u = b.s * .24, v = b.s * .32; o.position.set(b.x + Math.cos(b.a) * u + Math.sin(b.a) * v, b.y + b.h + b.pitch * .72, b.z - Math.sin(b.a) * u + Math.cos(b.a) * v); o.scale.set(b.s * .17, b.pitch * .8, b.s * .17); });
+    const list = spots.map(([x, z, s, a = 0]) => { const q = hash(x, z), tall = .82 + hash(z, x) * .62; return { x, z, s, a, y: ground(x, z), h: s * tall, kind: Math.floor(q * 3), hip: hash(x * 3, z) < .36, q, pitch: s * (.55 + .3 * hash(x, z * 5)), parts: [] }; }), own = (mesh, some, role) => { if (mesh) some.forEach((b, i) => b.parts.push({ mesh, i, role })); };   // parts: из чего дом сложен, нужно руинам
+    for (let k = 0; k < 3; k++) own(many(kit.box, facade(k), list.filter(b => b.kind === k), (o, b) => { o.position.set(b.x, b.y + b.h / 2 - .1, b.z); o.rotation.y = b.a; o.scale.set(b.s, b.h + .2, b.s * 1.24); }, { colors: b => PLASTER[Math.floor(hash(b.z, b.x * 2) * PLASTER.length)] }), list.filter(b => b.kind === k), 'body');
+    for (const hip of [false, true]) own(many(roofShape(hip ? .3 : 0), hip ? roofMat : [roofMat, std('#e6dac2')], list.filter(b => b.hip === hip), (o, b) => { o.position.set(b.x, b.y + b.h - .06, b.z); o.rotation.y = b.a; o.scale.set(b.s * 1.24, b.pitch, b.s * 1.42); }, { colors: b => ROOFS[Math.floor(b.q * 97) % ROOFS.length] }), list.filter(b => b.hip === hip), 'roof');
+    const flues = list.filter(b => b.q * 10 % 1 < .7); own(many(kit.box, std('#8d7466'), flues, (o, b) => { const u = b.s * .24, v = b.s * .32; o.position.set(b.x + Math.cos(b.a) * u + Math.sin(b.a) * v, b.y + b.h + b.pitch * .72, b.z - Math.sin(b.a) * u + Math.cos(b.a) * v); o.scale.set(b.s * .17, b.pitch * .8, b.s * .17); }), flues, 'bit');
     flues.filter((b, i) => b.s > 1.5 && i % 9 === 0).forEach(b => smokes.push([b.x, b.y + b.h + b.pitch * 1.2, b.z]));
-    const porch = list.filter(b => b.s > 1.5 && b.q * 100 % 1 < .3); many(kit.box, std('#fff'), porch, (o, b) => { const v = b.s * .7; o.position.set(b.x + Math.sin(b.a) * v, b.y + b.s * .42, b.z + Math.cos(b.a) * v); o.rotation.set(.35, b.a, 0, 'YXZ'); o.scale.set(b.s * .6, .08, b.s * .34); }, { colors: b => ['#b8503f', '#c9a24a', '#4f7d74', '#7a5a86'][Math.floor(b.q * 1000) % 4] });
+    const porch = list.filter(b => b.s > 1.5 && b.q * 100 % 1 < .3); own(many(kit.box, std('#fff'), porch, (o, b) => { const v = b.s * .7; o.position.set(b.x + Math.sin(b.a) * v, b.y + b.s * .42, b.z + Math.cos(b.a) * v); o.rotation.set(.35, b.a, 0, 'YXZ'); o.scale.set(b.s * .6, .08, b.s * .34); }, { colors: b => ['#b8503f', '#c9a24a', '#4f7d74', '#7a5a86'][Math.floor(b.q * 1000) % 4] }), porch, 'bit');
+    for (const b of list) kit.pieces.push({ kind: 'house', x: b.x, y: b.y, z: b.z, size: b.s * 1.2, tall: b.h + b.pitch, parts: b.parts });
   }
   /** Деревья: ели и лиственные вперемешку. mix: доля лиственных. */
   function trees(spots, mix = .45) {
@@ -163,7 +164,8 @@ export function scenery(kit) {
   }
   /** Канал или река: лента воды, каменные берега и мосты. line: мировые точки, bridges: доли пути. */
   function canal(line, width, { banks = true, bridges = [] } = {}) {
-    const curve = new THREE.CatmullRomCurve3(line.map(([x, z]) => new THREE.Vector3(x, 0, z))), n = Math.round(curve.getLength() / (banks ? 1 : .6)), pos = [], idx = [], sides = [];
+    const curve = new THREE.CatmullRomCurve3(line.map(([x, z]) => new THREE.Vector3(x, 0, z))); curve.getSpacedPoints(24).forEach((p, i, all) => { if (i) kit.worn.push([all[i - 1].x, all[i - 1].z, width * 2 + 1, p.x, p.z]); });   // в воде трава не растёт
+    const n = Math.round(curve.getLength() / (banks ? 1 : .6)), pos = [], idx = [], sides = [];
     for (let i = 0; i <= n; i++) {
       const p = curve.getPointAt(i / n), a = curve.getTangentAt(i / n), nx = -a.z, nz = a.x, y = Math.max(ground(p.x, p.z), ground(p.x + nx * width, p.z + nz * width), ground(p.x - nx * width, p.z - nz * width)) + .1;
       for (const s of [-1, 1]) { pos.push(p.x + nx * width * s, y, p.z + nz * width * s); if (i) sides.push([p.x + nx * (width + .3) * s, y, p.z + nz * (width + .3) * s, Math.atan2(a.x, a.z)]); }
@@ -195,9 +197,10 @@ export function scenery(kit) {
   }
   /** Флаги на столбах. Рисунок свой: просто две полосы. */
   function flags(spots) {
-    many(kit.box, std('#5a4a3a'), spots, (o, [x, y, z]) => { o.position.set(x, y + 1.7, z); o.scale.set(.14, 3.4, .14); });
+    const poles = many(kit.box, std('#5a4a3a'), spots, (o, [x, y, z]) => { o.position.set(x, y + 1.7, z); o.scale.set(.14, 3.4, .14); });
     const cloth = patch(std('#fff', { side: THREE.DoubleSide }), 'if(fract(vW.y*.8)<.28) diffuseColor.rgb=vec3(.93,.89,.78);', { vertex: 'transformed.z+=uSway*sin(uClock*3.+transformed.x*5.+wp.x)*.22*(transformed.x+.5);' });
-    many(new THREE.PlaneGeometry(1, 1, 8, 1), cloth, spots, (o, [x, y, z]) => { o.position.set(x + 1.05, y + 2.7, z); o.scale.set(2, 1.2, 1); }, { colors: (p, i) => p[3] || ['#35604f', '#8d3f38', '#3a5c86'][i % 3] });
+    const sheets = many(new THREE.PlaneGeometry(1, 1, 8, 1), cloth, spots, (o, [x, y, z]) => { o.position.set(x + 1.05, y + 2.7, z); o.scale.set(2, 1.2, 1); }, { colors: (p, i) => p[3] || ['#35604f', '#8d3f38', '#3a5c86'][i % 3] });
+    spots.forEach(([x, y, z], i) => kit.pieces.push({ kind: 'wall', x, y, z, size: .3, tall: 0, parts: [{ mesh: poles, i, role: 'bit' }, { mesh: sheets, i, role: 'bit' }] }));   // падают вместе со стеной
   }
   /** Дым из труб: частицы движутся в шейдере. Вызывается последним. */
   function smoke() {
