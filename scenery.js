@@ -221,7 +221,7 @@ const MOODS = {           // небо, солнце, сила, [направле
 };
 const parsed = Object.fromEntries(Object.entries(MOODS).map(([k, [sky, sun, power, dir, up, down, fill, glow]]) => [k, { sky: new THREE.Color(sky), sun: new THREE.Color(sun), power, dir: new THREE.Vector3(...dir).normalize(), up: new THREE.Color(up), down: new THREE.Color(down), fill, glow }]));
 /** Время суток по подписи года в хронологии. */
-export const moodOf = text => /ночь/.test(text) ? 'night' : /рассвет/.test(text) ? 'dawn' : /закат|вечер/.test(text) ? 'dusk' : /утро/.test(text) ? 'morning' : 'day';
+export const moodOf = text => /ночь|night/.test(text) ? 'night' : /рассвет|dawn/.test(text) ? 'dawn' : /закат|вечер|sunset|evening/.test(text) ? 'dusk' : /утро|morning/.test(text) ? 'morning' : 'day';
 const now = { ...parsed.day, sky: parsed.day.sky.clone(), sun: parsed.day.sun.clone(), dir: parsed.day.dir.clone(), up: parsed.day.up.clone(), down: parsed.day.down.clone() };
 
 /** Солнце одно на все карты: у каждого своя карта теней по 32 МБ, и на телефоне память кончалась бы после нескольких мест. */

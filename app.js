@@ -21,7 +21,6 @@ let IDS = Object.keys(MAPS), CLOSE = IDS.filter(id => MAPS[id].parent);     // C
 wearMasks(GUARD.masks); maskFoes(GUARD.masks);
 const BEAT = 5.5;                                             // секунд на один шаг при скорости 1×
 const CITY_ARCS = ['fall', 'return', 'basement', 'shig2'];    // здесь «Шиганшина» без уточнений показывается крупно
-const WAY = { foot: 'пешком', horse: 'верхом', cart: 'в повозке', ship: 'на корабле', boat: 'на лодке', rail: 'на поезде', airship: 'на дирижабле', 'flying-boat': 'на летающей лодке', odm: 'на УПМ', titan: 'в облике титана', projectile: 'бросок', thrown: 'отброшен', unknown: '' };
 window.MAP_TOOLS.setup(THREE);
 
 /* ---------- Хронология: разбор story.js и раскладка по шагам ---------- */
@@ -73,7 +72,7 @@ const END = beats.length;
 /* ---------- Сцены трёх карт ---------- */
 let renderer;
 try { renderer = new THREE.WebGLRenderer({ antialias: true }); }
-catch { $('fail').textContent = 'Браузер не смог включить 3D (WebGL). Попробуй обновить браузер или открыть карту на другом устройстве.'; throw new Error('WebGL недоступен'); }
+catch { $('fail').textContent = T.noWebgl; throw new Error('WebGL недоступен'); }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
 renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.02;
 renderer.shadowMap.enabled = true;
@@ -138,7 +137,7 @@ function buildMap(id) {
     const y = Math.max(C.ground(x, z), 0) + (o.h || 0), pin = new THREE.Mesh(pinShape, new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .25, flatShading: true, transparent: true, opacity: .7, depthWrite: false }));
     pin.position.set(x, y, z); pin.scale.setScalar(size); scene.add(pin);
     const label = el('button', 'lb place' + (o.big ? ' big' : ''), (o.exact ? '' : '≈ ') + name);
-    label.title = 'Что известно об этом месте';
+    label.title = T.aboutPlace;
     label.onclick = () => placeCard(key);
     $('labels').append(label);
     M.places[key] = { key, name, exact: !!o.exact, x, y, z, h: o.h || 0, big: o.big, pin, label, size };
@@ -179,13 +178,12 @@ function buildRoute(M, item) {
   }
   dots.frustumCulled = false; M.scene.add(dots);
   const team = squad(item, colorOf), token = team.group; M.scene.add(token);
-  const label = el('button', 'lb mover'); label.style.setProperty('--c', color); label.title = 'Кто это'; label.onclick = () => whoCard(filter?.who ? [filter.who] : item.who); $('labels').append(label);
+  const label = el('button', 'lb mover'); label.style.setProperty('--c', color); label.title = T.whoIs; label.onclick = () => whoCard(filter?.who ? [filter.who] : item.who); $('labels').append(label);
   return { item, point, dots, count, token, team, length, label, color };
 }
 function routeOf(M, item) { let r = M.routes.get(item); if (!r) M.routes.set(item, r = buildRoute(M, item)); return r; }
-const GROUPS = /^(Разведкорпус|Отряд|Первый|Армия|Элдийцы|Военная|Мировой|Союз|Клан|Ближневосточный|Чистые|Титаны|104-й|Новобранцы|Пастор)/;
-const shortName = id => { const n = CAST[id].name; return GROUPS.test(n) ? n : n.split(' ')[0]; };
-const crowd = who => { const n = who.map(shortName); if (who.length === 1) return CAST[who[0]].name; return n.length > 3 ? `${n.slice(0, 2).join(', ')} и ещё ${n.length - 2}` : n.join(', '); };
+const shortName = id => { const n = CAST[id].name; return T.groups.test(n) ? n : n.split(' ')[0]; };
+const crowd = who => { const n = who.map(shortName); if (who.length === 1) return CAST[who[0]].name; return n.length > 3 ? T.andMore(n.slice(0, 2).join(', '), n.length - 2) : n.join(', '); };
 
 /* ---------- Состояние ---------- */
 let t = 0, playing = false, speed = 1, auto = true, filter = null, shown = null, goal = null, current = -1, W = 1, H = 1;
@@ -199,13 +197,13 @@ const mapFor = b => filter?.place && !MAPS[b.map].places[filter.place] ? b.map :
 function step(from, dir) { for (let k = from + dir; k >= 0 && k < END; k += dir) if (beatFits(beats[k])) return k; return -1; }
 function seek(x) { t = clamp(x, 0, END - .001); noted = -1; closeNote(); closeInfo(); refresh(); }
 function go(k) { seek(k); setAuto(true); if (compact.matches) $('app').classList.remove('open'); }
-function setPlaying(on) { playing = on; cinema.playing(on); if (on) { closeInfo(); closeTour(); } $('play').textContent = on ? 'Пауза' : 'Играть'; if (on && t >= END - .01) seek(Math.max(0, step(-1, 1))); }
+function setPlaying(on) { playing = on; cinema.playing(on); if (on) { closeInfo(); closeTour(); } $('play').textContent = on ? T.pause : T.play; if (on && t >= END - .01) seek(Math.max(0, step(-1, 1))); }
 function setAuto(on) { auto = on; $('auto').setAttribute('aria-pressed', on); if (on) { showMap(mapFor(beats[current])); goal = frameBeat(); } }
 function showMap(id) {
   if (shown?.id === id) return;
   shown = mapOf(id); renderer.shadowMap.needsUpdate = true;
   document.querySelectorAll('.lb').forEach(l => { l.style.visibility = 'hidden'; });
-  for (const b of $('maps').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.id === id);
+  for (const b of $('maps').querySelectorAll('button[data-id]')) b.setAttribute('aria-pressed', b.dataset.id === id);
   $('close').value = MAPS[id].parent ? id : ''; $('close').classList.toggle('on', !!MAPS[id].parent);
   jump(overview(shown));
 }
@@ -223,9 +221,9 @@ async function share(button, name, paged) {
   const url = linkFor(name, paged);
   if (await copyLink(url)) {
     const was = restore.get(button)?.was ?? button.textContent; clearTimeout(restore.get(button)?.timer);
-    button.textContent = 'Ссылка скопирована'; restore.set(button, { was, timer: setTimeout(() => { button.textContent = was; restore.delete(button); }, 1800) });
+    button.textContent = T.linkCopied; restore.set(button, { was, timer: setTimeout(() => { button.textContent = was; restore.delete(button); }, 1800) });
   }
-  else openInfo({ kind: 'Ссылка', title: 'Скопируй адрес', facts: [url], list: [], actions: [] });
+  else openInfo({ kind: T.link, title: T.copyThis, facts: [url], list: [], actions: [] });
 }
 function shareMoment() { const i = mainOf(beats[current]); share($('share'), code(i.id), !!i.battle); }
 /** Открывает то, что названо в адресе. Возвращает false, если такого нет или это дальше выбранной главы. */
@@ -240,31 +238,30 @@ function openAddress(name, fresh) {
   if (filter) setFilter(null); if (fresh) t = arc ? arc.start : item.t0; else go(arc ? arc.start : item.t0);
   return true;
 }
-function missing() { window.LINKS.refused = location.hash.slice(1); openInfo({ kind: 'Ссылка', title: 'Этот момент пока скрыт', facts: [GUARD.guarded ? 'Он дальше той главы, которую ты выбрал в защите от спойлеров, или такого момента нет. Изменить главу можно в настройках.' : 'Такого момента на карте нет.'], list: [], actions: [] }); }
+function missing() { window.LINKS.refused = location.hash.slice(1); openInfo({ kind: T.link, title: T.hiddenTitle, facts: [GUARD.guarded ? T.hiddenByGuard : T.noMoment], list: [], actions: [] }); }
 /** Комментарий всплывает после того, как событие показано: у боя ближе к концу. */
 function offerNote() {
   const b = beats[current], i = mainOf(b);
   if (!playing || held() || noted === current || !NOTES[i.id] || notesMode() === 'off' || (notesMode() === 'battles' && !i.battle) || t - current < (b.fight ? .88 : .5)) return;
   noted = current; openNote(NOTES[i.id]);
 }
-const plural = (n, one, few, many) => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? one : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? few : many);
 /** Уже показанные записи, новые сверху; о будущих говорим только их число. */
 function past(list) {
   const seen = list.filter(i => i.t0 <= t).sort((a, b) => b.t0 - a.t0), next = list.length - seen.length;
-  return { list: seen.slice(0, 7).map(i => ({ title: (i.move ? '→ ' : '') + i.title, meta: i.arc.year, open: () => go(i.t0) })), more: next ? `Дальше в истории ещё ${plural(next, 'запись', 'записи', 'записей')}.` : '' };
+  return { list: seen.slice(0, 7).map(i => ({ title: (i.move ? '→ ' : '') + i.title, meta: i.arc.year, open: () => go(i.t0) })), more: next ? T.moreAhead(next) : '' };
 }
 function placeCard(key) {
   const p = shown.places[key], own = items.filter(i => i.places.includes(key)), main = mainOf(beats[current]), zoom = CLOSE.find(id => MAPS[id].parent === key), exact = shown.places[key].exact;
   const now = !main.move && main.places[0] === key ? { title: main.title, text: NOTES[main.id] || main.text } : null, actions = [];
-  if (zoom && zoom !== shown.id) actions.push(['Открыть крупную карту', () => openMap(zoom)]);
-  if (own.length) actions.push(['Показать всё в списке', () => { if (filter?.place !== key) setFilter({ place: key, name: p.name }); }]);
+  if (zoom && zoom !== shown.id) actions.push([T.openClose, () => openMap(zoom)]);
+  if (own.length) actions.push([T.showInList, () => { if (filter?.place !== key) setFilter({ place: key, name: p.name }); }]);
   const { list, more } = past(own.filter(i => i !== main));
-  openInfo({ kind: 'Место · ' + shown.title, title: p.name, facts: [exact ? 'Положение известно из источников.' : 'Точное место неизвестно, метка стоит приблизительно.', ...(own.length ? [] : ['В хронологии этой карты событий здесь нет.'])], now, listTitle: 'Что здесь уже было', list, more, actions });
+  openInfo({ kind: T.place + ' · ' + shown.title, title: p.name, facts: [exact ? T.placeExact : T.placeGuess, ...(own.length ? [] : [T.placeEmpty])], now, listTitle: T.pastHere, list, more, actions });
 }
 function whoCard(ids) {
-  if (ids.length > 1) return openInfo({ kind: 'Отряд', title: crowd(ids), facts: ['Кто идёт этим маршрутом. Нажми на имя, чтобы узнать больше.'], listTitle: 'Участники', list: ids.map(id => ({ title: CAST[id].name, meta: SIDES[CAST[id].side][0], open: () => whoCard([id]) })), actions: [] });
+  if (ids.length > 1) return openInfo({ kind: T.squad, title: crowd(ids), facts: [T.squadHint], listTitle: T.members, list: ids.map(id => ({ title: CAST[id].name, meta: SIDES[CAST[id].side][0], open: () => whoCard([id]) })), actions: [] });
   const [id] = ids, own = items.filter(i => i.who.includes(id)), last = own.filter(i => i.t0 <= t).sort((a, b) => a.t1 - b.t1).at(-1), { list, more } = past(own);
-  openInfo({ kind: SIDES[CAST[id].side][0], color: colorOf(id), title: CAST[id].name, facts: last ? ['Где сейчас: ' + (MAPS[last.map].parent ? MAPS[last.map].title + ', ' : '') + MAPS[last.map].places[last.places.at(-1)][2] + '.'] : [], listTitle: 'Что уже было', list, more, actions: [['Смотреть историю', () => tellStory(id)], ...(CAST[id].real ? [] : [['Скопировать ссылку', b => share(b, HERO + id, MAIN.includes(id)), 'keep']]), ['Показать весь путь', () => { if (filter?.who !== id) setFilter({ who: id, name: CAST[id].name }); }]] });
+  openInfo({ kind: SIDES[CAST[id].side][0], color: colorOf(id), title: CAST[id].name, facts: last ? [T.whereNow + (MAPS[last.map].parent ? MAPS[last.map].title + ', ' : '') + MAPS[last.map].places[last.places.at(-1)][2] + '.'] : [], listTitle: T.pastWho, list, more, actions: [[T.watchStory, () => tellStory(id)], ...(CAST[id].real ? [] : [[T.copyLink, b => share(b, HERO + id, MAIN.includes(id)), 'keep']]), [T.wholePath, () => { if (filter?.who !== id) setFilter({ who: id, name: CAST[id].name }); }]] });
 }
 /** Что под указателем: ближайшая метка или фигурка в пределах нескольких пикселей. */
 function pick(px, py, spare) {
@@ -302,7 +299,7 @@ const cinema = createCinema({
 function tellStory(id) {
   if (filter?.who !== id) setFilter({ who: id, name: CAST[id].name });
   const own = beats.filter(beatFits), minutes = Math.max(1, Math.round((own.reduce((s, b) => s + b.len, 0) + 4.6 * new Set(own.map(b => b.arc)).size) / 60));
-  hero = id; seek(step(-1, 1)); cinema.enter(['История героя', CAST[id].name, `${plural(own.length, 'сцена', 'сцены', 'сцен')} · около ${plural(minutes, 'минуты', 'минут', 'минут')}, если не считать комментарии`]);
+  hero = id; seek(step(-1, 1)); cinema.enter([T.heroStory, CAST[id].name, T.heroPlan(own.length, minutes)]);
 }
 /** Фигурка героя в этом шаге: в отряде на маршруте или среди участников события. */
 function heroBody() {
@@ -330,15 +327,14 @@ function cutIn() {
 }
 /** Звук из точки сцены: чем дальше от камеры и от центра кадра, тем тише и тем больше уходит в сторону. */
 const soundAt = (name, channel, n, x, y, z, size) => { const d = Math.hypot(camera.position.x - x, camera.position.y - y, camera.position.z - z); v3.set(x, y, z).project(camera); cue(name, channel, n, Math.min(1, 42 / d) ** 1.4 * (Math.abs(v3.x) > 1.4 ? .3 : 1), v3.x, size); };
-const SOUND_TEXT = { off: 'Звук выключен.', tap: 'Нажми, чтобы включить звук', loading: 'Звук загружается…', failed: 'Звук не загрузился. Нажми, чтобы повторить', on: 'Звук включён.' };
 async function checkSound() {
-  $('sound-state').textContent = 'Проверяю…'; const r = await testSound();
-  $('sound-state').textContent = r.heard ? 'Карта сейчас подала громкий звук. Если ты его не слышишь, прибавь громкость кнопками устройства, потом нажми «Не слышу»: звук пойдёт другим путём. Состояние: ' + r.context + '.' : `Звук не пошёл. Пришли этот текст: ${[r.status, r.context, r.broken].filter(Boolean).join(', ')}.`;
+  $('sound-state').textContent = T.checking; const r = await testSound();
+  $('sound-state').textContent = r.heard ? T.soundHeard(r.context) : T.soundBroken([r.status, r.context, r.broken].filter(Boolean).join(', '));
   $('sound-other').hidden = !r.heard;
 }
 function setupSoundPanel() {
-  const show = () => { const { muted, volume } = soundState(), text = muted ? 'Включить звук' : 'Выключить звук'; for (const b of document.querySelectorAll('.sound')) { b.classList.toggle('off', muted); b.title = text; b.setAttribute('aria-label', text); } $('volume').value = muted ? 0 : volume;
-    const { status } = soundState(); $('sound-state').textContent = SOUND_TEXT[status]; $('sound-hint').hidden = !['tap', 'loading', 'failed'].includes(status); $('sound-hint').textContent = SOUND_TEXT[status]; };
+  const show = () => { const { muted, volume } = soundState(), text = muted ? T.soundOn : T.soundOff; for (const b of document.querySelectorAll('.sound')) { b.classList.toggle('off', muted); b.title = text; b.setAttribute('aria-label', text); } $('volume').value = muted ? 0 : volume;
+    const { status } = soundState(); $('sound-state').textContent = T.sound[status]; $('sound-hint').hidden = !['tap', 'loading', 'failed'].includes(status); $('sound-hint').textContent = T.sound[status]; };
   $('sound-hint').onclick = $('sound-test').onclick = checkSound; $('sound-other').onclick = () => { switchOutput(); checkSound(); };
   setupSound(show); show(); for (const b of document.querySelectorAll('.sound')) b.onclick = () => setMuted(!soundState().muted); $('volume').oninput = e => setVolume(+e.target.value);
 }
@@ -385,20 +381,19 @@ function frameBeat() {
 
 /* ---------- Панели ---------- */
 const year = b => b.main.year || b.items.find(i => i.year)?.year || beats.slice(b.arc.start, b.arc.end).filter((x, k) => x.main.year && k + b.arc.start <= current).at(-1)?.main.year || b.arc.year;
-const sources = i => 'Главы: ' + i.chapters.replace('extra:', 'доп. ').replace(/,(?=\S)/g, ', ');
 function place(i) { const M = MAPS[i.map]; return (M.parent ? M.title + ': ' : '') + i.places.map(p => M.places[p][2]).join(' → '); }
 function refresh() {
   const k = Math.min(END - 1, Math.floor(t));
   if (k === current) return;
   const before = current; current = k; closeUp = false;
   const b = beats[k], i = mainOf(b);
-  $('clock').textContent = `${year(b)} год · ${b.arc.title}`.replace(/(утро|день|вечер|ночь|рассвет|закат|рассветом) год/, '$1').replace(/^(\d+), /, '$1 год, ');
-  $('kind').textContent = (i.battle ? 'Битва' : i.move ? ['Перемещение', WAY[i.way]].filter(Boolean).join(' ') : 'Событие') + ' · ' + place(i);
+  $('clock').textContent = T.clock(year(b), b.arc.title);
+  $('kind').textContent = (i.battle ? T.battle : i.move ? [T.movement, T.way[i.way]].filter(Boolean).join(' ') : T.event) + ' · ' + place(i);
   $('kind').className = i.battle ? 'battle' : '';
   $('name').textContent = i.title; $('text').textContent = i.text || '';
-  $('who').replaceChildren(...i.who.map(w => { const e = el('button'), d = el('i', 'dot'); d.style.background = SIDES[CAST[w].side][1]; e.append(d, CAST[w].name); e.title = 'Показать весь путь'; e.onclick = () => setFilter({ who: w, name: CAST[w].name }); return e; }));
-  $('source').textContent = [sources(i), i.guess && 'Часть пути предположительная', i.note, 'mp'.includes(i.check) && !i.note && 'Проверено не полностью'].filter(Boolean).join('. ') + '.';
-  $('share').textContent = 'Ссылка'; $('note-open').hidden = !NOTES[i.id]; closeInfo(); closeNote();
+  $('who').replaceChildren(...i.who.map(w => { const e = el('button'), d = el('i', 'dot'); d.style.background = SIDES[CAST[w].side][1]; e.append(d, CAST[w].name); e.title = T.wholePath; e.onclick = () => setFilter({ who: w, name: CAST[w].name }); return e; }));
+  $('source').textContent = [T.sources(i.chapters), i.guess && T.guess, i.note, 'mp'.includes(i.check) && !i.note && T.partly].filter(Boolean).join('. ') + '.';
+  $('share').textContent = T.link; $('note-open').hidden = !NOTES[i.id]; closeInfo(); closeNote();
   $('caption').scrollTop = 0;
   if (!filter && beats[before]?.arc !== b.arc) listStory();
   if (beats[before]?.arc !== b.arc) { arcs.forEach(a => { a.row.classList.toggle('now', a === b.arc); a.tick.classList.toggle('now', a === b.arc); }); keepSeen($('arcs'), b.arc.row); }
@@ -414,7 +409,7 @@ function listStory() {
   storyRows = show.map(i => {
     if (filter && i.arc !== arc) { const h = el('h3', '', i.arc.title), li = el('li'); li.append(h); box.append(li); }
     arc = i.arc;
-    const li = el('li'), b = el('button'); b.append(el('span', '', (i.move ? '→ ' : '') + i.title), el('small', '', 'гл. ' + i.chapters.split(',')[0].replace(/extra:.*/, 'доп.')));
+    const li = el('li'), b = el('button'); b.append(el('span', '', (i.move ? '→ ' : '') + i.title), el('small', '', T.chShort(i.chapters)));
     b.onclick = () => go(i.t0); li.append(b); box.append(li);
     return { i, b };
   });
@@ -426,7 +421,7 @@ function markStory() {
 }
 function filterText() {
   const past = items.filter(i => matches(i) && i.t0 <= t), last = past.sort((a, b) => a.t1 - b.t1).at(-1), n = items.filter(matches).length;
-  $('filter').firstElementChild.textContent = filter.who ? `${filter.name}${last ? ': ' + (MAPS[last.map].parent ? MAPS[last.map].title + ', ' : '') + MAPS[last.map].places[last.places.at(-1)][2] : ''}` : `${filter.name}, записей: ${n}`;
+  $('filter').firstElementChild.textContent = filter.who ? `${filter.name}${last ? ': ' + (MAPS[last.map].parent ? MAPS[last.map].title + ', ' : '') + MAPS[last.map].places[last.places.at(-1)][2] : ''}` : T.records(filter.name, n);
 }
 function setFilter(f) {
   filter = f && f.who === filter?.who && f.place === filter?.place ? null : f;
@@ -446,10 +441,10 @@ function buildPanels() {
   $('share').onclick = shareMoment; $('tour-open').onclick = () => { $('settings').hidden = true; $('gear').setAttribute('aria-expanded', false); closeInfo(); closeNote(); openTour(); };
   $('note-open').onclick = () => { const i = mainOf(beats[current]); noted = current; openNote(NOTES[i.id]); };
   for (const id of IDS.filter(id => !CLOSE.includes(id))) { const b = el('button', '', MAPS[id].title); b.dataset.id = id; b.onclick = () => openMap(id); $('maps').append(b); }
-  const close = el('select'), first = el('option', '', 'Крупно…'); close.id = 'close'; close.setAttribute('aria-label', 'Крупная карта места'); first.value = ''; first.disabled = true;
+  const close = el('select'), first = el('option', '', T.closeUp); close.id = 'close'; close.setAttribute('aria-label', T.closeUpLabel); first.value = ''; first.disabled = true;
   close.append(first, ...CLOSE.map(id => { const o = el('option', '', MAPS[id].title); o.value = id; return o; })); close.onchange = () => openMap(close.value); $('maps').append(close);
   for (const a of arcs) {
-    const li = el('li'), b = el('button'); b.append(el('span', '', a.title), el('small', '', a.year), el('small', '', (/[-,]/.test(a.chapters) ? 'Главы ' : 'Глава ') + a.chapters.replace(/,/g, ', ')));
+    const li = el('li'), b = el('button'); b.append(el('span', '', a.title), el('small', '', a.year), el('small', '', T.arcChapters(a.chapters)));
     b.onclick = () => { if (filter) setFilter(null); go(a.start); openTab('story'); history.replaceState(null, '', '#' + code(a.id)); };
     li.append(b); $('arcs').append(li); a.row = b;
     a.tick = el('i'); a.tick.title = a.title; a.tick.style.left = a.start / END * 100 + '%'; $('ticks').append(a.tick);
@@ -532,7 +527,7 @@ function drawStage() {
     for (const m of stage.members) {
       if (!m.id || m.extra || named.has(m.id)) continue;
       named.add(m.id); m.label = el('button', 'lb mover', shortName(m.id));
-      m.label.style.setProperty('--c', colorOf(m.id)); m.label.title = 'Кто это'; m.label.onclick = () => whoCard([m.id]); $('labels').append(m.label);
+      m.label.style.setProperty('--c', colorOf(m.id)); m.label.title = T.whoIs; m.label.onclick = () => whoCard([m.id]); $('labels').append(m.label);
     }
   }
   if (!stage) return;
@@ -608,7 +603,7 @@ function keepOnMap() {
 /** Телефон может отобрать видеокарту у вкладки в фоне. Three.js восстанавливает сцену сам, а если не вышло, предлагаем открыть карту заново. */
 function watchContext() {
   const canvas = renderer.domElement, box = $('fail'); let timer = 0;
-  canvas.addEventListener('webglcontextlost', () => { box.textContent = 'Возвращаю картинку…'; box.hidden = false; timer = setTimeout(() => { const b = el('button', '', 'Открыть карту заново'); b.onclick = () => location.reload(); box.replaceChildren('Браузер выключил 3D, чтобы освободить память.', b); }, 4000); });
+  canvas.addEventListener('webglcontextlost', () => { box.textContent = T.restoring; box.hidden = false; timer = setTimeout(() => { const b = el('button', '', T.reopen); b.onclick = () => location.reload(); box.replaceChildren(T.lost3d, b); }, 4000); });
   canvas.addEventListener('webglcontextrestored', () => { clearTimeout(timer); box.hidden = true; renderer.shadowMap.needsUpdate = true; });
 }
 function frame(now, snap) {

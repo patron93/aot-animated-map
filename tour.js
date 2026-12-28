@@ -3,10 +3,8 @@ const $ = id => document.getElementById(id);
 const KEY = 'aot-map-tour';
 const TOUCH = matchMedia('(pointer: coarse)').matches;
 const STEPS = [
-  ['view', 'Карта двигается', TOUCH ? 'Один палец двигает карту, два приближают и поворачивают. Нажми на подпись или фигурку, чтобы узнать, кто это и что это за место.' : 'Тяни мышью, чтобы повернуть карту, колёсиком приближай. Нажми на подпись или фигурку, чтобы узнать, кто это и что это за место.'],
-  ['bar', 'История идёт по шагам', 'Внизу кнопки «Играть» и «Пауза», стрелки по шагам и шкала времени. «Автокамера» сама показывает каждое событие.'],
-  ['sheet', 'Арки и герои', 'В списке выбери арку, событие или героя. У героя есть кнопка «Смотреть историю»: камера пройдёт с ним по всем событиям.'],
-  ['tools', 'Кино и ссылки', '«Кино» убирает панели и показывает историю как фильм. Кнопка «Ссылка» под описанием копирует адрес этого момента, чтобы отправить другу.'],
+  ['view', T.tourViewTitle, TOUCH ? T.tourViewTouch : T.tourViewMouse], ['bar', T.tourBarTitle, T.tourBar],
+  ['sheet', T.tourSheetTitle, T.tourSheet], ['tools', T.tourToolsTitle, T.tourTools],
 ];
 let step = -1, after = () => {}, marked = null;
 export const tourOpen = () => step >= 0;
@@ -23,8 +21,8 @@ function show() {
   marked?.classList.remove('tour-mark');
   const [name, title, text] = STEPS[step];
   marked = name === 'view' ? null : target(name); marked?.classList.add('tour-mark');
-  $('tour-title').textContent = title; $('tour-text').textContent = text; $('tour-count').textContent = `${step + 1} из ${STEPS.length}`;
-  $('tour-next').textContent = step === STEPS.length - 1 ? 'Понятно' : 'Дальше'; $('tour-next').focus({ preventScroll: true });
+  $('tour-title').textContent = title; $('tour-text').textContent = text; $('tour-count').textContent = T.stepOf(step + 1, STEPS.length);
+  $('tour-next').textContent = step === STEPS.length - 1 ? T.gotIt : T.next; $('tour-next').focus({ preventScroll: true });
 }
 export function closeTour() { if (step >= 0) close(); }
 function close() { step = -1; marked?.classList.remove('tour-mark'); marked = null; $('tour').hidden = true; remember(); after(); }
