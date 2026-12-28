@@ -8,7 +8,7 @@ import { closeInfo, closeNote, infoOpen, noteOpen, notesMode, openInfo, openNote
 import { createCinema } from './cinema.js';
 import { createRuins } from './ruins.js';
 import { lushMap, setGrass, sow } from './grass.js';
-import { cue, forgetCues, hearPlace, setMuted, setVolume, setupSound, soundState, titleSound } from './sound.js';
+import { cue, forgetCues, hearPlace, setMuted, setVolume, setupSound, soundState, switchOutput, testSound, titleSound } from './sound.js';
 
 const $ = id => document.getElementById(id);
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -302,8 +302,16 @@ function cutIn() {
 }
 /** Звук из точки сцены: чем дальше от камеры и от центра кадра, тем тише и тем больше уходит в сторону. */
 const soundAt = (name, channel, n, x, y, z, size) => { const d = Math.hypot(camera.position.x - x, camera.position.y - y, camera.position.z - z); v3.set(x, y, z).project(camera); cue(name, channel, n, Math.min(1, 42 / d) ** 1.4 * (Math.abs(v3.x) > 1.4 ? .3 : 1), v3.x, size); };
+const SOUND_TEXT = { off: 'Звук выключен.', tap: 'Нажми, чтобы включить звук', loading: 'Звук загружается…', failed: 'Звук не загрузился. Нажми, чтобы повторить', on: 'Звук включён.' };
+async function checkSound() {
+  $('sound-state').textContent = 'Проверяю…'; const r = await testSound();
+  $('sound-state').textContent = r.heard ? 'Карта сейчас подала громкий звук. Если ты его не слышишь, прибавь громкость кнопками устройства, потом нажми «Не слышу»: звук пойдёт другим путём. Состояние: ' + r.context + '.' : `Звук не пошёл. Пришли этот текст: ${[r.status, r.context, r.broken].filter(Boolean).join(', ')}.`;
+  $('sound-other').hidden = !r.heard;
+}
 function setupSoundPanel() {
-  const show = () => { const { muted, volume } = soundState(), text = muted ? 'Включить звук' : 'Выключить звук'; for (const b of document.querySelectorAll('.sound')) { b.classList.toggle('off', muted); b.title = text; b.setAttribute('aria-label', text); } $('volume').value = muted ? 0 : volume; };
+  const show = () => { const { muted, volume } = soundState(), text = muted ? 'Включить звук' : 'Выключить звук'; for (const b of document.querySelectorAll('.sound')) { b.classList.toggle('off', muted); b.title = text; b.setAttribute('aria-label', text); } $('volume').value = muted ? 0 : volume;
+    const { status } = soundState(); $('sound-state').textContent = SOUND_TEXT[status]; $('sound-hint').hidden = !['tap', 'loading', 'failed'].includes(status); $('sound-hint').textContent = SOUND_TEXT[status]; };
+  $('sound-hint').onclick = $('sound-test').onclick = checkSound; $('sound-other').onclick = () => { switchOutput(); checkSound(); };
   setupSound(show); show(); for (const b of document.querySelectorAll('.sound')) b.onclick = () => setMuted(!soundState().muted); $('volume').oninput = e => setVolume(+e.target.value);
 }
 

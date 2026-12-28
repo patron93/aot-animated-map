@@ -169,3 +169,8 @@ aside{grid-area:side;background:var(--panel);display:flex;flex-direction:column;
 }
 /* Кнопки карточки видны, даже если список длинный */
 @media(max-width:820px),(max-height:500px){.info-actions{position:sticky;bottom:-16px;margin:0 -4px;padding:8px 4px 14px;background:#fff}}
+
+/* Состояние звука */
+#tools{position:relative}#bar #tools #sound-hint{position:absolute;right:0;bottom:calc(100% + 16px);width:auto;min-height:36px;padding:0 12px;border-radius:99px;background:#1c3229f0;color:#fff;font-size:14px;white-space:nowrap;box-shadow:0 2px 10px #0c1c1650}
+#sound-test,#sound-other{width:100%;border:1px solid #a9b7af;border-radius:6px;font-weight:700}#sound-other{margin-bottom:14px}#bar :is(#sound-test,#sound-other):hover{background:#eef3ef}#settings #sound-state{margin:6px 0 14px}
+@media(max-width:820px),(max-height:500px){#tools{position:fixed}#bar #tools #sound-hint{top:calc(100% + 8px);bottom:auto}#settings{max-height:calc(100dvh - 130px);overflow:auto}}

@@ -15,7 +15,9 @@ export function buildSound(ctx) {
 
   let bank = null, shift = 0; const last = {};
   /** Одна дорожка со всеми короткими звуками. Браузеры по-разному срезают тишину в начале mp3, поэтому ищем первый звук сами. */
-  const ready = fetched(ctx, 'effects').then(b => { const d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .01) i++; shift = i / b.sampleRate - LEAD; bank = b; });
+  let asking = null;
+  /** Загружает короткие звуки. После неудачи можно позвать ещё раз. */
+  const load = () => asking ??= fetched(ctx, 'effects').then(b => { const d = b.getChannelData(0); let i = 0; while (i < d.length && Math.abs(d[i]) < .01) i++; shift = i / b.sampleRate - LEAD; bank = b; }).catch(e => { asking = null; throw e; });
   /** Играет случайный вариант записи. rate: ниже единицы звучит крупнее, cut: срез верхов в герцах, only: один определённый вариант. */
   function hit(name, volume, pan = 0, { rate = 1, cut = 0, at = 0, only, to = effects } = {}) {
     if (!bank || volume < .004) return;
@@ -57,7 +59,7 @@ export function buildSound(ctx) {
   };
   /** Мостовая или трава под ногами и насколько гулко вокруг. */
   const surround = (stone, cave) => { paved = stone; echo.gain.setTargetAtTime(cave ? .8 : stone ? .3 : .16, ctx.currentTime, .3); };
-  return { ctx, out, effects, backdrop, layers, LOUD, play, bits, need, ready, surround };
+  return { ctx, out, effects, backdrop, layers, LOUD, play, bits, need, load, soft, surround, loaded: () => !!bank };
 }
 
 const CITY = ['city', 'trost', 'stohess', 'orvud', 'liberio', 'port', 'odiha'];
@@ -69,23 +71,63 @@ export function scape({ id, sea, mood, parent }, night, tramp) {
 }
 
 /* ---------- Громкость, выключатель и запуск ---------- */
-const KEY = 'aot-map-sound'; let S = null, volume = .6, muted = false, onchange = () => {}, live = false, wake = () => {}, place = '', want = null, due = {};
-try { const v = JSON.parse(localStorage.getItem(KEY) || '{}'); if (v.volume >= 0 && v.volume <= 1) volume = v.volume; muted = !!v.muted; } catch { /* хранилище недоступно */ }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ volume, muted })); } catch { /* хранилище недоступно */ } };
-const level = () => { if (S) S.out.gain.setTargetAtTime(muted ? 0 : volume * volume * 1.6, S.ctx.currentTime, .06); };
-export const soundState = () => ({ muted: muted || !volume, volume, ready: S?.ctx.state === 'running' });
-export function setMuted(on) { muted = on; if (!on && !volume) volume = .6; save(); level(); wake(); onchange(); }
-export function setVolume(v) { volume = clamp(v); muted = !volume; save(); level(); wake(); onchange(); }
+const KEY = 'aot-map-sound'; let S = null, volume = .6, muted = false, detour = false, onchange = () => {}, live = false, wake = () => {}, place = '', want = null, due = {};
+try { const v = JSON.parse(localStorage.getItem(KEY) || '{}'); if (v.volume >= 0 && v.volume <= 1) volume = v.volume; muted = !!v.muted; detour = !!v.detour; } catch { /* хранилище недоступно */ }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ volume, muted, detour })); } catch { /* хранилище недоступно */ } };
+const level = () => { if (S) S.out.gain.setTargetAtTime(muted ? 0 : volume * volume * 1.6 * (HANDHELD ? 4 : 1), S.ctx.currentTime, .06); };
+/** Динамик телефона играет намного тише колонок, поэтому там звук громче; от перегруза защищает ограничитель. */
+const HANDHELD = matchMedia('(pointer: coarse)').matches;
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let broken = '', told = '';
+/** off: выключен, tap: ждёт нажатия, loading: загружается, failed: не загрузился или не поддерживается, on: играет. */
+const status = () => muted || !volume ? 'off' : broken ? 'failed' : S?.ctx.state !== 'running' ? 'tap' : S.loaded() ? 'on' : 'loading';
+export const soundState = () => ({ muted: muted || !volume, volume, status: status(), broken });
+/** На iPhone и iPad беззвучный режим глушит Web Audio, но не обычную запись. Пока на странице играет запись, пусть и пустая, слышно всё.
+ *  navigator.audioSession делает то же без записи, но внутри чужой страницы (например, в приложении Claude) он не действует. */
+let keeper = null;
+function keepLoud() {
+  if (detour && S) { stream(); return; } if (!IOS) return;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* старый Safari */ }
+  if (!keeper) { keeper = new Audio(new URL('./audio/silence.mp3', import.meta.url)); keeper.loop = true; keeper.setAttribute('playsinline', ''); keeper.disableRemotePlayback = true; }
+  if (keeper.paused) keeper.play().catch(() => {});
+}
+/** Запасной путь: тот же звук идёт не прямо на выход, а через обычный проигрыватель страницы. Помогает там, где Web Audio работает, но его не слышно. */
+let player = null;
+function stream() {
+  if (!player) { const to = S.ctx.createMediaStreamDestination(); S.soft.disconnect(); S.soft.connect(to); player = new Audio(); player.srcObject = to.stream; player.setAttribute('playsinline', ''); keeper?.pause(); }
+  if (player.paused) player.play().catch(e => { broken = 'проигрыватель: ' + (e?.name || e); });
+}
+/** Меняет путь звука и запоминает выбор. Звать из нажатия. */
+export function switchOutput() {
+  detour = !detour; save(); if (!S) return wake();
+  if (detour) stream(); else { player?.pause(); player = null; S.soft.disconnect(); S.soft.connect(S.ctx.destination); keepLoud(); }
+}
+const idle = () => detour ? !player || player.paused : IOS && keeper?.paused;
+function letQuiet() { keeper?.pause(); player?.pause(); try { if (IOS && navigator.audioSession) navigator.audioSession.type = 'auto'; } catch { /* старый Safari */ } }
+const load = () => { broken = ''; S.load().catch(e => { broken = String(e?.message || e); }); };
+/** Проверка по нажатию: играет громкий звук и измеряет, дошёл ли он до выхода. */
+export async function testSound() {
+  if (muted || !volume) setMuted(false); wake(); if (!S) return soundState();
+  if (broken) load(); const late = ms => new Promise(r => setTimeout(r, ms));
+  await Promise.race([Promise.all([S.ctx.resume(), S.load()]).catch(() => {}), late(6000)]);
+  const meter = S.ctx.createAnalyser(), data = new Uint8Array(meter.fftSize); let peak = 0; S.soft.connect(meter);
+  if (S.loaded()) { S.play.title(); S.play.clash(1, 0); }
+  for (let i = 0; i < 12; i++) { await late(80); meter.getByteTimeDomainData(data); for (const v of data) peak = Math.max(peak, Math.abs(v - 128)); }
+  S.soft.disconnect(meter); return { ...soundState(), heard: peak > 4, context: `${S.ctx.state}, ${S.ctx.sampleRate} Гц, ${detour ? 'запасной путь' : 'обычный путь'}` };
+}
+export function setMuted(on) { muted = on; if (!on && !volume) volume = .6; save(); level(); on ? letQuiet() : wake(); onchange(); }
+export function setVolume(v) { volume = clamp(v); muted = !volume; save(); level(); muted ? letQuiet() : wake(); onchange(); }
 /** Браузер разрешает звук только после первого нажатия, поэтому ждём его. */
 export function setupSound(changed) {
   onchange = changed;
   wake = () => {
     if (muted) return;                                        // выключенный звук не загружаем
-    if (!S) { const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return; try { S = buildSound(new Ctx()); S.ready.catch(() => {}); } catch { return; } S.out.gain.value = 0; level(); }
-    if (S.ctx.state !== 'running' && !document.hidden) S.ctx.resume().then(onchange, () => {});
+    keepLoud();
+    if (!S) { try { S = buildSound(new (window.AudioContext || window.webkitAudioContext)()); } catch (e) { broken = String(e?.message || e); return; } load(); S.out.gain.value = 0; level(); if (detour) stream(); }
+    if (S.ctx.state !== 'running') S.ctx.resume().then(onchange, () => {});
   };
-  for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, () => S?.ctx.state === 'running' || wake(), { capture: true });   // Safari на iPhone засчитывает не каждое из этих нажатий
-  document.addEventListener('visibilitychange', () => { if (S) document.hidden ? S.ctx.suspend() : wake(); });
+  for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, () => (S?.ctx.state === 'running' && !idle()) || wake(), { capture: true });   // Safari на iPhone засчитывает не каждое из этих нажатий
+  document.addEventListener('visibilitychange', () => { if (S) document.hidden ? (S.ctx.suspend(), keeper?.pause(), player?.pause()) : wake(); });
 }
 
 const heard = new Map(), spent = {};
@@ -96,10 +138,11 @@ export function cue(name, channel, n, near, pan, size = 2) {
   if (before === n || !live || !S || muted || near < .04) return;
   const now = S.ctx.currentTime; if (now - (spent[name] ?? -9) < GAP[name]) return; spent[name] = now; S.play[name](clamp(near) * any(.8, 1), clamp(pan, -1, 1) * .8, size);
 }
-export function titleSound() { if (S?.ctx.state !== 'running' || muted) return; const asked = performance.now(); S.ready.then(() => { if (performance.now() - asked < 1500) S.play.title(); }, () => {}); }   // при медленной загрузке лучше тишина, чем удар с опозданием
+export function titleSound() { if (S?.ctx.state !== 'running' || muted) return; const asked = performance.now(); S.load().then(() => { if (performance.now() - asked < 1500) S.play.title(); }, () => {}); }   // при медленной загрузке лучше тишина, чем удар с опозданием
 export const forgetCues = () => heard.clear();
 /** Каждый кадр: плавно ведёт фон к нужному месту. active: идёт ли время, hush: приглушить под заставку. */
 export function hearPlace(map, night, tramp, fight, active, hush) {
+  if (told !== status()) { told = status(); onchange(); }
   live = active && S?.ctx.state === 'running'; if (!S) return;
   const key = [map.id, night, tramp, fight, active, hush, muted].join(), t = S.ctx.currentTime;
   if (key !== place) {
